@@ -2,8 +2,12 @@
     "name": "guitar-tuner",
     "private": true,
     "type": "module",
-    "engines": { "node": ">=22" },
+    "engines": {
+        "node": ">=22"
+    },
     "scripts": {
-        "test": "node --test test/*.test.js"
+        "test": "node --test test/*.test.js",
+        "bench": "node bench/run.mjs",
+        "bench:quick": "node bench/run.mjs --quick"
     }
 }
