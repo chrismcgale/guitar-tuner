@@ -10,6 +10,8 @@
         "test:e2e": "node --test e2e/tuner.test.js",
         "start": "node tools/server.mjs",
         "bench": "node bench/run.mjs",
-        "bench:quick": "node bench/run.mjs --quick"
+        "bench:quick": "node bench/run.mjs --quick",
+        "recordings:fetch": "node recordings/fetch.mjs",
+        "recordings:check": "node recordings/check.mjs"
     }
 }
