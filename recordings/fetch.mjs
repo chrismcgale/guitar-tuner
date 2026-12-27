@@ -14,6 +14,26 @@ if (!folder) {
     console.error('Usage: node recordings/fetch.mjs <folder>');
     process.exit(2);
 }
+/**
+ * The server sometimes closes a long transfer. Start that file again, four times at most.
+ * @param {string} url
+ * @param {string} target
+ */
+async function download(url, target) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`${url}: status ${response.status}`);
+            await pipeline(Readable.fromWeb(response.body), createWriteStream(`${target}.part`));
+            await rename(`${target}.part`, target);
+            return;
+        } catch (error) {
+            if (attempt === 4) throw error;
+            await new Promise((resolve) => setTimeout(resolve, 10000 * attempt));
+        }
+    }
+}
+
 await mkdir(folder, { recursive: true });
 console.log(`Terms of use: ${TERMS_PAGE}`);
 for (const { file, url } of RECORDINGS) {
@@ -22,9 +42,6 @@ for (const { file, url } of RECORDINGS) {
         console.log(`${file}: present`);
         continue;
     }
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`${url}: status ${response.status}`);
-    await pipeline(Readable.fromWeb(response.body), createWriteStream(`${target}.part`));
-    await rename(`${target}.part`, target);
+    await download(url, target);
     console.log(`${file}: ${((await stat(target)).size / 1e6).toFixed(1)} MB`);
 }

@@ -1,0 +1,273 @@
+:root {
+    color-scheme: light;
+    --page: #f6f5f2;
+    --panel: #ffffff;
+    --ink: #1b1b1a;
+    --quiet: #5d5c58;
+    --line: #d4d2cb;
+    --accent: #0072b2;
+    --on-accent: #ffffff;
+    --tuned: #00724f;
+    --off: #b04a00;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #141413;
+    --panel: #1f1f1d;
+    --ink: #f0efea;
+    --quiet: #a9a79f;
+    --line: #3b3a37;
+    --accent: #56b4e9;
+    --on-accent: #10100f;
+    --tuned: #2fc995;
+    --off: #f0a045;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --page: #141413;
+        --panel: #1f1f1d;
+        --ink: #f0efea;
+        --quiet: #a9a79f;
+        --line: #3b3a37;
+        --accent: #56b4e9;
+        --on-accent: #10100f;
+        --tuned: #2fc995;
+        --off: #f0a045;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 1rem/1.4 system-ui, sans-serif;
+}
+
+main {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 27rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+p,
+dl,
+dd,
+h1 {
+    margin: 0;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--quiet);
+    font-size: 0.875rem;
+}
+
+button,
+select,
+input {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.display {
+    display: grid;
+    justify-items: center;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--panel);
+    font-variant-numeric: tabular-nums;
+}
+
+.scale {
+    width: 100%;
+    max-width: 22rem;
+}
+
+#ticks line {
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+}
+
+#ticks text {
+    fill: var(--quiet);
+    font-size: 12px;
+    text-anchor: middle;
+}
+
+#needle {
+    transition: transform 80ms linear;
+}
+
+#needle line {
+    stroke: var(--off);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.scale circle {
+    fill: var(--ink);
+}
+
+#note {
+    font-size: 4rem;
+    font-weight: 650;
+    line-height: 1.1;
+}
+
+#cents {
+    min-height: 1.4em;
+    font-size: 1.5rem;
+}
+
+#advice {
+    color: var(--off);
+    font-weight: 600;
+}
+
+#target {
+    min-height: 1.4em;
+    color: var(--quiet);
+    font-size: 0.875rem;
+}
+
+[data-state='none'] :is(#note, #advice) {
+    color: var(--quiet);
+}
+
+[data-state='none'] #needle {
+    opacity: 0.25;
+}
+
+[data-state='tuned'] #advice {
+    color: var(--tuned);
+}
+
+[data-state='tuned'] #needle line {
+    stroke: var(--tuned);
+}
+
+.spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#start {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+}
+
+#message:empty {
+    display: none;
+}
+
+.strings {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.strings button {
+    display: grid;
+    align-content: center;
+    min-height: 3.4rem;
+    padding: 0;
+}
+
+.strings small {
+    color: var(--quiet);
+}
+
+.strings .active {
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+#auto {
+    width: 100%;
+}
+
+.settings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+#a4 {
+    width: 6rem;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+dt,
+.hint {
+    color: var(--quiet);
+}
+
+.hint {
+    font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #needle {
+        transition: none;
+    }
+}

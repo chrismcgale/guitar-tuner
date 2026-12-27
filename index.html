@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self' blob:; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'"
+        />
+        <meta name="description" content="A guitar tuner that measures the partials of the string." />
+        <title>Guitar tuner</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14V3' stroke='%230072B2' stroke-width='2'/%3E%3Cpath d='M2 7a7 7 0 0 1 12 0' fill='none' stroke='%230072B2' stroke-width='1.5'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="style.css" />
+        <script type="module" src="src/app/main.js"></script>
+    </head>
+    <body data-state="none">
+        <main>
+            <header>
+                <h1>Guitar tuner</h1>
+                <label>
+                    Theme
+                    <select id="theme">
+                        <option value="system">System</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </label>
+            </header>
+
+            <section class="display" aria-label="Pitch">
+                <svg class="scale" viewBox="-170 -180 340 192" aria-hidden="true">
+                    <g id="ticks"></g>
+                    <g id="needle"><line x1="0" y1="0" x2="0" y2="-128" /></g>
+                    <circle r="6" />
+                </svg>
+                <p id="note">–</p>
+                <p id="cents"></p>
+                <p id="advice">Microphone off</p>
+                <p id="target"></p>
+            </section>
+            <p id="spoken" class="spoken" role="status"></p>
+
+            <button id="start" type="button">Start the microphone</button>
+            <p id="message" role="alert"></p>
+
+            <section aria-label="String">
+                <div id="strings" class="strings"></div>
+                <button id="auto" type="button" aria-pressed="true">Automatic string</button>
+            </section>
+
+            <section class="settings" aria-label="Settings">
+                <label>Tuning <select id="tuning"></select></label>
+                <label>
+                    A4 in Hz
+                    <input id="a4" type="number" min="400" max="480" step="0.1" inputmode="decimal" />
+                </label>
+            </section>
+
+            <dl>
+                <div><dt>Heard</dt><dd id="heard">–</dd></div>
+                <div><dt>Stiffness B</dt><dd id="stiffness">–</dd></div>
+            </dl>
+            <p class="hint">
+                Keys: 1 to 6 select a string, and 0 is automatic. The audio stays on this device.
+            </p>
+        </main>
+    </body>
+</html>
