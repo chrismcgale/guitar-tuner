@@ -1,6 +1,0 @@
-Turn off mic access on page exit
-Allow metro sounds right away
-Reduce bundle size
-Tests?
-Bring back helper lines for tuner
-More styling
