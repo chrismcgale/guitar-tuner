@@ -2,16 +2,18 @@
  * Worker: audio blocks in, one pitch result for each frame out. The pitch methods take longer than
  * one audio block, so they must not run on the audio thread.
  */
-import { mpmWithPartials } from '../pitch/index.js';
+import { createHighPass, mpmWithPartials } from '../pitch/index.js';
 import { createFramer, frameLength } from './frames.js';
 
 let addBlock = null;
 
 self.onmessage = ({ data }) => {
     if (data.sampleRate) {
-        addBlock = createFramer(frameLength(data.sampleRate), (frame) => {
+        const highPass = createHighPass(data.sampleRate);
+        const addToFrame = createFramer(frameLength(data.sampleRate), (frame) => {
             self.postMessage(analyse(frame, data.sampleRate));
         });
+        addBlock = (block) => addToFrame(highPass(block));
     } else {
         addBlock?.(data.block);
     }

@@ -8,7 +8,7 @@ export const frameLength = (sampleRate) => 2 * Math.round((2048 / 48000) * sampl
 /**
  * @param {number} length
  * @param {(frame: Float32Array) => void} onFrame  the frame is only valid during the call
- * @returns {(block: Float32Array) => void}
+ * @returns {(block: Float32Array | Float64Array) => void}
  */
 export function createFramer(length, onFrame) {
     const frame = new Float32Array(length);

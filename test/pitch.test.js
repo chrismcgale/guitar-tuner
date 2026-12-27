@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { normalSource, uniformSource } from '../bench/random.js';
 import { parabolaVertex } from '../src/pitch/common.js';
-import { cents, fftPeak, mpm, mpmWithPartials, yin } from '../src/pitch/index.js';
+import { cents, createHighPass, fftPeak, mpm, mpmWithPartials, yin } from '../src/pitch/index.js';
 import { keyMaxima, normalizedSquareDifference } from '../src/pitch/mpm.js';
 import { fitStiffString, peakSigmaBins } from '../src/pitch/partials.js';
 import { cumulativeMeanNormalized, differenceFunction } from '../src/pitch/yin.js';
@@ -166,6 +166,31 @@ test('the fit finds partial 1 and B of a stiff string, where the period is biase
             if (b === 5e-4) assert.ok(cents(mpm(tone(rows, 48000, 4096), 48000).hz, hz) > 2, name);
         }
     }
+});
+
+test('the high-pass filter has the gain of a Butterworth filter after the bilinear transform', () => {
+    const [sampleRate, cutoff, length] = [8000, 40, 32000];
+    for (const hz of [10, 20, 40, 82.4, 1000]) {
+        const filter = createHighPass(sampleRate, cutoff);
+        const y = filter(tone([[hz, 1, 0]], sampleRate, length)).slice(length / 2);
+        const gain = Math.sqrt(2 * y.reduce((sum, v) => sum + (v * v) / y.length, 0));
+        const ratio = Math.tan((Math.PI * cutoff) / sampleRate) / Math.tan((Math.PI * hz) / sampleRate);
+        assert.ok(Math.abs(gain - 1 / Math.sqrt(1 + ratio ** 8)) < 2e-3, `${hz} Hz: ${gain}`);
+    }
+});
+
+test('the high-pass filter gives the same result for one block and for many', () => {
+    const x = tone(harmonics(110, 5), 48000, 1000);
+    const filter = createHighPass(48000);
+    const parts = [0, 128, 129, 700].map((start, i, all) => filter(x.slice(start, all[i + 1])));
+    assert.deepEqual(parts.flatMap((p) => [...p]), [...createHighPass(48000)(x)]);
+});
+
+test('MPM fails with strong rumble at 8 Hz, and finds the pitch after the filter', () => {
+    const x = tone([...harmonics(146.8, 8), [8, 5, 1]], 48000, 48000);
+    const correct = (frame) => Math.abs(cents(mpm(frame, 48000)?.hz ?? 1, 146.8)) < 1;
+    assert.equal(correct(x.slice(-4096)), false);
+    assert.equal(correct(createHighPass(48000)(x).slice(-4096)), true);
 });
 
 test('silence and a constant have no pitch', () => {
