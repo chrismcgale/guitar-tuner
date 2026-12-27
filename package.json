@@ -11,6 +11,7 @@
         "start": "node tools/server.mjs",
         "bench": "node bench/run.mjs",
         "bench:quick": "node bench/run.mjs --quick",
+        "figures": "node figures/plots.mjs && node figures/capture.mjs",
         "recordings:fetch": "node recordings/fetch.mjs",
         "recordings:check": "node recordings/check.mjs"
     }

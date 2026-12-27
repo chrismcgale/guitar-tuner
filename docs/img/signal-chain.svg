@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 150" width="900" height="150" font-family="'STIX Two Text', STIXGeneral, 'Times New Roman', Times, serif" font-size="14" role="img"><title>Signal chain of the tuner</title><rect width="900" height="150" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.8 L8 4 L0 7.2 z"/></marker></defs>
+<rect x="260" y="12" width="509" height="128" rx="6" fill="#f2f2f2" stroke="#7f7f7f" stroke-width="0.9" stroke-dasharray="5 4"/>
+<text x="269" y="29" font-size="13">Worker</text>
+<text x="192" y="29" font-size="13" text-anchor="middle">audio thread</text>
+<text x="837" y="29" font-size="13" text-anchor="middle">page</text>
+<rect x="11" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="63" y="60" text-anchor="middle" font-size="14">Microphone</text>
+<text x="63" y="77" text-anchor="middle" font-size="12">voice</text>
+<text x="63" y="94" text-anchor="middle" font-size="12">processing off</text>
+<rect x="140" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="192" y="60" text-anchor="middle" font-size="14">AudioWorklet</text>
+<text x="192" y="77" text-anchor="middle" font-size="12">collects</text>
+<text x="192" y="94" text-anchor="middle" font-size="12">1024 samples</text>
+<line x1="116" y1="73" x2="139" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<rect x="269" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="321" y="60" text-anchor="middle" font-size="14">High-pass</text>
+<text x="321" y="77" text-anchor="middle" font-size="12">40 Hz,</text>
+<text x="321" y="94" text-anchor="middle" font-size="12">4th order</text>
+<line x1="245" y1="73" x2="268" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<rect x="398" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="450" y="60" text-anchor="middle" font-size="14">MPM</text>
+<text x="450" y="77" text-anchor="middle" font-size="12">period of an</text>
+<text x="450" y="94" text-anchor="middle" font-size="12">85 ms frame</text>
+<line x1="374" y1="73" x2="397" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<rect x="527" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="579" y="60" text-anchor="middle" font-size="14">Partial peaks</text>
+<text x="579" y="77" text-anchor="middle" font-size="12">up to 20,</text>
+<text x="579" y="94" text-anchor="middle" font-size="12">Hann window</text>
+<line x1="503" y1="73" x2="526" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<rect x="656" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="708" y="60" text-anchor="middle" font-size="14">Line fit</text>
+<text x="708" y="77" text-anchor="middle" font-size="12">(<tspan font-style="italic">f</tspan>ₕ/<tspan font-style="italic">h</tspan>)² against <tspan font-style="italic">h</tspan>²</text>
+<text x="708" y="94" text-anchor="middle" font-size="12">gives <tspan font-style="italic">f</tspan>₀ and <tspan font-style="italic">B</tspan></text>
+<line x1="632" y1="73" x2="655" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<rect x="785" y="40" width="104" height="66" rx="4" fill="white" stroke="black" stroke-width="0.9"/>
+<text x="837" y="60" text-anchor="middle" font-size="14">Display</text>
+<text x="837" y="77" text-anchor="middle" font-size="12">median of</text>
+<text x="837" y="94" text-anchor="middle" font-size="12">5 frames</text>
+<line x1="761" y1="73" x2="784" y2="73" stroke="black" stroke-width="0.9" marker-end="url(#arrow)"/>
+<polyline points="450,106 450,120 837,120 837,107" fill="none" stroke="black" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="643.5" y="134" text-anchor="middle" font-size="12">if there is no plausible fit</text></svg>

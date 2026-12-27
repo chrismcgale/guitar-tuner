@@ -38,12 +38,15 @@ function cut(x, centreS, length, sampleRate) {
     return x.slice(start, start + length);
 }
 
-/** How far the partials of the long window are from the fitted string, in cents (RMS). */
-function partialScatter(frame, sampleRate, hz) {
+/**
+ * The partials of the long window, the fitted string, and the RMS distance between them in cents.
+ */
+function fitLongWindow(frame, sampleRate, hz) {
     const partials = findPartials(frame, sampleRate, hz);
-    if (partials.length < 4) return null;
+    if (partials.length < 4) return { partials, scatter: null };
     const { f0, b } = fitStiffString(partials);
-    return rms(partials.map((p) => cents(p.hz, p.h * f0 * Math.sqrt(1 + b * p.h * p.h))));
+    const scatter = rms(partials.map((p) => cents(p.hz, p.h * f0 * Math.sqrt(1 + b * p.h * p.h))));
+    return { partials, f0, b, scatter };
 }
 
 function checkRecording(recording) {
@@ -65,7 +68,10 @@ function checkRecording(recording) {
         const run = (x) =>
             Object.entries(METHODS).map(([name, find]) => [name, find(x, sampleRate)]);
         const difference = (e) => e && cents(e.hz, reference);
+        const longFit = fitLongWindow(leftLong, sampleRate, other);
         return {
+            longFit,
+            scatter: longFit.scatter,
             dynamic: recording.dynamic,
             string: recording.string,
             midi,
@@ -78,7 +84,6 @@ function checkRecording(recording) {
                 measureLine(rightLong.slice(long >> 1), nominal, sampleRate).hz,
                 measureLine(rightLong.slice(0, long >> 1), nominal, sampleRate).hz,
             ),
-            scatter: partialScatter(leftLong, sampleRate, other),
             b: mpmWithPartials(frame, sampleRate)?.b ?? null,
             clean: Object.fromEntries(run(frame).map(([name, e]) => [name, difference(e)])),
             unfiltered: difference(mpm(cut(unfiltered, centre, frame.length, sampleRate), sampleRate)),
@@ -146,4 +151,13 @@ writeFileSync(
         [...names, ...conditions.map(([c, m]) => `${m}_${c}_cents`)].join(),
         ...notes.map((n) => [...columns.map((c) => show(n[c])), ...conditions.map(([c, m]) => show(n[c][m]))].join()),
     ].join('\n') + '\n',
+);
+
+// One example for the README: the note whose scatter is the median, so the choice is not mine.
+const ranked = used.filter((n) => n.scatter !== null).toSorted((a, b) => a.scatter - b.scatter);
+const example = ranked[ranked.length >> 1];
+const { partials, f0, b } = example.longFit;
+writeFileSync(
+    new URL('example.json', results),
+    `${JSON.stringify({ dynamic: example.dynamic, string: example.string, midi: example.midi, f0, b, scatter: example.scatter, mpmHz: example.reference * 2 ** (example.clean.mpm / 1200), partials }, null, 4)}\n`,
 );

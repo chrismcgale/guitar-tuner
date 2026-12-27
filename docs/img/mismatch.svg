@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 372" width="780" height="372" font-family="'STIX Two Text', STIXGeneral, 'Times New Roman', Times, serif" font-size="14" role="img"><title>Errors for signals that do not follow the string model</title><rect width="780" height="372" fill="white"/>
+<line x1="166.8" y1="14" x2="192.8" y2="14" stroke="#0072B2" stroke-width="1.8"/>
+<text x="198.8" y="18.5">MPM + partial fit</text>
+<line x1="337.6" y1="14" x2="363.6" y2="14" stroke="#D55E00" stroke-width="1.8"/>
+<text x="369.6" y="18.5">MPM</text>
+<line x1="418.8" y1="14" x2="444.8" y2="14" stroke="#009E73" stroke-width="1.8"/>
+<text x="450.8" y="18.5">YIN</text>
+<line x1="500" y1="14" x2="526" y2="14" stroke="#E69F00" stroke-width="1.8"/>
+<text x="532" y="18.5">FFT peak</text>
+<line x1="226" y1="304" x2="556" y2="304" stroke="black" stroke-width="0.9"/>
+<line x1="600" y1="304" x2="750" y2="304" stroke="black" stroke-width="0.9"/>
+<line x1="226" y1="304" x2="226" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="226" y="321" text-anchor="middle" font-size="13">0.1</text>
+<line x1="289.56" y1="304" x2="289.56" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="289.56" y="321" text-anchor="middle" font-size="13">0.3</text>
+<line x1="359.22" y1="304" x2="359.22" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="359.22" y="321" text-anchor="middle" font-size="13">1</text>
+<line x1="422.78" y1="304" x2="422.78" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="422.78" y="321" text-anchor="middle" font-size="13">3</text>
+<line x1="492.44" y1="304" x2="492.44" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="492.44" y="321" text-anchor="middle" font-size="13">10</text>
+<line x1="556" y1="304" x2="556" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="556" y="321" text-anchor="middle" font-size="13">30</text>
+<line x1="600" y1="304" x2="600" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="600" y="321" text-anchor="middle" font-size="13">0</text>
+<line x1="675" y1="304" x2="675" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="675" y="321" text-anchor="middle" font-size="13">25</text>
+<line x1="750" y1="304" x2="750" y2="299" stroke="black" stroke-width="0.9"/>
+<text x="750" y="321" text-anchor="middle" font-size="13">50</text>
+<text x="391" y="342" text-anchor="middle">RMS error [cents]</text>
+<text x="675" y="342" text-anchor="middle">gross errors [%]</text>
+<text x="226" y="44">(a)</text>
+<text x="600" y="44">(b)</text>
+<text x="212" y="70.5" text-anchor="end">model holds</text>
+<circle cx="266.1" cy="61" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="61" r="2.6" fill="#E69F00"/>
+<circle cx="349.69" cy="71" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="71" r="2.6" fill="#009E73"/>
+<circle cx="347.79" cy="66" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="66" r="4.5" fill="#D55E00"/>
+<circle cx="239.28" cy="66" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="66" r="4.5" fill="#0072B2"/>
+<text x="212" y="98.5" text-anchor="end">partials off by 2 cents</text>
+<circle cx="265.26" cy="89" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="89" r="2.6" fill="#E69F00"/>
+<circle cx="382.37" cy="99" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="99" r="2.6" fill="#009E73"/>
+<circle cx="382.19" cy="94" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="94" r="4.5" fill="#D55E00"/>
+<circle cx="395.09" cy="94" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="94" r="4.5" fill="#0072B2"/>
+<text x="212" y="126.5" text-anchor="end">partials off by 5 cents</text>
+<circle cx="264.22" cy="117" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="117" r="2.6" fill="#E69F00"/>
+<circle cx="427.63" cy="127" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="127" r="2.6" fill="#009E73"/>
+<circle cx="427.61" cy="122" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="122" r="4.5" fill="#D55E00"/>
+<circle cx="447.71" cy="122" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="122" r="4.5" fill="#0072B2"/>
+<text x="212" y="154.5" text-anchor="end">fast decay, 50 ms</text>
+<circle cx="263.32" cy="145" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="145" r="2.6" fill="#E69F00"/>
+<circle cx="373.92" cy="155" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="155" r="2.6" fill="#009E73"/>
+<circle cx="381.46" cy="150" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="150" r="4.5" fill="#D55E00"/>
+<circle cx="289.97" cy="150" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="150" r="4.5" fill="#0072B2"/>
+<text x="212" y="182.5" text-anchor="end">three partials only</text>
+<circle cx="265.14" cy="173" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="173" r="2.6" fill="#E69F00"/>
+<circle cx="288.57" cy="183" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="183" r="2.6" fill="#009E73"/>
+<circle cx="281.64" cy="178" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="178" r="4.5" fill="#D55E00"/>
+<circle cx="254.13" cy="178" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="178" r="4.5" fill="#0072B2"/>
+<text x="212" y="210.5" text-anchor="end">beats, 5 cents apart</text>
+<circle cx="390.57" cy="201" r="2.6" fill="#E69F00"/>
+<circle cx="612.99" cy="201" r="2.6" fill="#E69F00"/>
+<circle cx="392.58" cy="211" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="211" r="2.6" fill="#009E73"/>
+<circle cx="391.78" cy="206" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="206" r="4.5" fill="#D55E00"/>
+<circle cx="360.39" cy="206" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="206" r="4.5" fill="#0072B2"/>
+<text x="212" y="238.5" text-anchor="end">pitch glide of 20 cents</text>
+<circle cx="268.87" cy="229" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="229" r="2.6" fill="#E69F00"/>
+<circle cx="375.91" cy="239" r="2.6" fill="#009E73"/>
+<circle cx="600" cy="239" r="2.6" fill="#009E73"/>
+<circle cx="353.14" cy="234" r="4.5" fill="#D55E00"/>
+<circle cx="600" cy="234" r="4.5" fill="#D55E00"/>
+<circle cx="260.14" cy="234" r="4.5" fill="#0072B2"/>
+<circle cx="600" cy="234" r="4.5" fill="#0072B2"/>
+<text x="212" y="266.5" text-anchor="end">60 Hz hum at −10 dB</text>
+<circle cx="455.37" cy="257" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="257" r="2.6" fill="#E69F00"/>
+<circle cx="476.53" cy="267" r="2.6" fill="#009E73"/>
+<circle cx="729.99" cy="267" r="2.6" fill="#009E73"/>
+<circle cx="477.05" cy="262" r="4.5" fill="#D55E00"/>
+<circle cx="722.49" cy="262" r="4.5" fill="#D55E00"/>
+<circle cx="259.43" cy="262" r="4.5" fill="#0072B2"/>
+<circle cx="722.49" cy="262" r="4.5" fill="#0072B2"/>
+<text x="212" y="294.5" text-anchor="end">second string at −10 dB</text>
+<circle cx="378.45" cy="285" r="2.6" fill="#E69F00"/>
+<circle cx="600" cy="285" r="2.6" fill="#E69F00"/>
+<circle cx="529.37" cy="295" r="2.6" fill="#009E73"/>
+<circle cx="749.01" cy="295" r="2.6" fill="#009E73"/>
+<circle cx="521.68" cy="290" r="4.5" fill="#D55E00"/>
+<circle cx="694.5" cy="290" r="4.5" fill="#D55E00"/>
+<circle cx="417.1" cy="290" r="4.5" fill="#0072B2"/>
+<circle cx="696.99" cy="290" r="4.5" fill="#0072B2"/></svg>
