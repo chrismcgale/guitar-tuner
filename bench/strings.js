@@ -13,6 +13,7 @@ export const OPEN_STRINGS = Object.freeze([
 
 /**
  * @typedef {object} Mode
+ * @property {number} h          partial number
  * @property {number} hz
  * @property {number} amplitude  at the start of the frame
  * @property {number} phase      rad
@@ -42,6 +43,7 @@ export function pluckedString(
     const modes = [];
     for (let h = 1; h <= count; h++) {
         const mode = {
+            h,
             hz: h * f0 * Math.sqrt(1 + b * h * h),
             amplitude: Math.abs(Math.sin(Math.PI * h * pluck)) / h ** tilt,
             phase: 2 * Math.PI * uniform(),
