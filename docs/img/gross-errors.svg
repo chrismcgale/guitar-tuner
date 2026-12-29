@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="'STIX Two Text', STIXGeneral, 'Times New Roman', Times, serif" font-size="14" role="img"><title>Gross error rate against SNR, for all strings</title><rect width="780" height="300" fill="white"/>
+<line x1="166.8" y1="18" x2="192.8" y2="18" stroke="#0072B2" stroke-width="1.8"/>
+<text x="198.8" y="22.5">MPM + partial fit</text>
+<line x1="337.6" y1="18" x2="363.6" y2="18" stroke="#D55E00" stroke-width="1.8"/>
+<text x="369.6" y="22.5">MPM</text>
+<line x1="418.8" y1="18" x2="444.8" y2="18" stroke="#009E73" stroke-width="1.8"/>
+<text x="450.8" y="22.5">YIN</text>
+<line x1="500" y1="18" x2="526" y2="18" stroke="#E69F00" stroke-width="1.8"/>
+<text x="532" y="22.5">FFT peak</text>
+<polyline points="64,66 64,236 374,236" fill="none" stroke="black" stroke-width="0.9" stroke-linejoin="miter"/>
+<line x1="72" y1="236" x2="72" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="72" y="253" text-anchor="middle" font-size="13">0</text>
+<line x1="132.4" y1="236" x2="132.4" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="132.4" y="253" text-anchor="middle" font-size="13">10</text>
+<line x1="192.8" y1="236" x2="192.8" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="192.8" y="253" text-anchor="middle" font-size="13">20</text>
+<line x1="253.2" y1="236" x2="253.2" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="253.2" y="253" text-anchor="middle" font-size="13">30</text>
+<line x1="313.6" y1="236" x2="313.6" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="313.6" y="253" text-anchor="middle" font-size="13">40</text>
+<line x1="374" y1="236" x2="374" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="374" y="253" text-anchor="middle" font-size="13">50</text>
+<line x1="64" y1="236" x2="69" y2="236" stroke="black" stroke-width="0.9"/>
+<text x="57" y="240.5" text-anchor="end" font-size="13">0</text>
+<line x1="64" y1="179.33" x2="69" y2="179.33" stroke="black" stroke-width="0.9"/>
+<text x="57" y="183.83" text-anchor="end" font-size="13">20</text>
+<line x1="64" y1="122.67" x2="69" y2="122.67" stroke="black" stroke-width="0.9"/>
+<text x="57" y="127.17" text-anchor="end" font-size="13">40</text>
+<line x1="64" y1="66" x2="69" y2="66" stroke="black" stroke-width="0.9"/>
+<text x="57" y="70.5" text-anchor="end" font-size="13">60</text>
+<text x="219" y="273" text-anchor="middle">SNR [dB]</text>
+<text x="0" y="0" text-anchor="middle" transform="translate(20 151) rotate(-90)">gross errors [%]</text>
+<text x="64" y="56">(a) full spectrum</text>
+<polyline points="72,236 102.2,236 132.4,236 162.6,236 192.8,236 253.2,236 313.6,236 374,236" fill="none" stroke="#E69F00" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="72" cy="236" r="3" fill="#E69F00"/>
+<circle cx="102.2" cy="236" r="3" fill="#E69F00"/>
+<circle cx="132.4" cy="236" r="3" fill="#E69F00"/>
+<circle cx="162.6" cy="236" r="3" fill="#E69F00"/>
+<circle cx="192.8" cy="236" r="3" fill="#E69F00"/>
+<circle cx="253.2" cy="236" r="3" fill="#E69F00"/>
+<circle cx="313.6" cy="236" r="3" fill="#E69F00"/>
+<circle cx="374" cy="236" r="3" fill="#E69F00"/>
+<polyline points="72,101.9 102.2,108.5 132.4,236 162.6,236 192.8,236 253.2,236 313.6,236 374,236" fill="none" stroke="#009E73" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="72" cy="101.9" r="3" fill="#009E73"/>
+<circle cx="102.2" cy="108.5" r="3" fill="#009E73"/>
+<circle cx="132.4" cy="236" r="3" fill="#009E73"/>
+<circle cx="162.6" cy="236" r="3" fill="#009E73"/>
+<circle cx="192.8" cy="236" r="3" fill="#009E73"/>
+<circle cx="253.2" cy="236" r="3" fill="#009E73"/>
+<circle cx="313.6" cy="236" r="3" fill="#009E73"/>
+<circle cx="374" cy="236" r="3" fill="#009E73"/>
+<polyline points="72,234.1 102.2,236 132.4,236 162.6,236 192.8,236 253.2,236 313.6,236 374,236" fill="none" stroke="#D55E00" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="72" cy="234.1" r="3" fill="#D55E00"/>
+<circle cx="102.2" cy="236" r="3" fill="#D55E00"/>
+<circle cx="132.4" cy="236" r="3" fill="#D55E00"/>
+<circle cx="162.6" cy="236" r="3" fill="#D55E00"/>
+<circle cx="192.8" cy="236" r="3" fill="#D55E00"/>
+<circle cx="253.2" cy="236" r="3" fill="#D55E00"/>
+<circle cx="313.6" cy="236" r="3" fill="#D55E00"/>
+<circle cx="374" cy="236" r="3" fill="#D55E00"/>
+<polyline points="72,234.58 102.2,236 132.4,236 162.6,236 192.8,236 253.2,236 313.6,236 374,236" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<circle cx="72" cy="234.58" r="2" fill="#0072B2"/>
+<circle cx="102.2" cy="236" r="2" fill="#0072B2"/>
+<circle cx="132.4" cy="236" r="2" fill="#0072B2"/>
+<circle cx="162.6" cy="236" r="2" fill="#0072B2"/>
+<circle cx="192.8" cy="236" r="2" fill="#0072B2"/>
+<circle cx="253.2" cy="236" r="2" fill="#0072B2"/>
+<circle cx="313.6" cy="236" r="2" fill="#0072B2"/>
+<circle cx="374" cy="236" r="2" fill="#0072B2"/>
+<polyline points="434,66 434,236 744,236" fill="none" stroke="black" stroke-width="0.9" stroke-linejoin="miter"/>
+<line x1="442" y1="236" x2="442" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="442" y="253" text-anchor="middle" font-size="13">0</text>
+<line x1="502.4" y1="236" x2="502.4" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="502.4" y="253" text-anchor="middle" font-size="13">10</text>
+<line x1="562.8" y1="236" x2="562.8" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="562.8" y="253" text-anchor="middle" font-size="13">20</text>
+<line x1="623.2" y1="236" x2="623.2" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="623.2" y="253" text-anchor="middle" font-size="13">30</text>
+<line x1="683.6" y1="236" x2="683.6" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="683.6" y="253" text-anchor="middle" font-size="13">40</text>
+<line x1="744" y1="236" x2="744" y2="231" stroke="black" stroke-width="0.9"/>
+<text x="744" y="253" text-anchor="middle" font-size="13">50</text>
+<line x1="434" y1="236" x2="439" y2="236" stroke="black" stroke-width="0.9"/>
+<line x1="434" y1="179.33" x2="439" y2="179.33" stroke="black" stroke-width="0.9"/>
+<line x1="434" y1="122.67" x2="439" y2="122.67" stroke="black" stroke-width="0.9"/>
+<line x1="434" y1="66" x2="439" y2="66" stroke="black" stroke-width="0.9"/>
+<text x="589" y="273" text-anchor="middle">SNR [dB]</text>
+<text x="434" y="56">(b) small microphone, 250 Hz high-pass</text>
+<polyline points="442,118.9 472.2,117.94 502.4,118.42 532.6,118.9 562.8,117.94 623.2,115.1 683.6,115.58 744,115.58" fill="none" stroke="#E69F00" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="442" cy="118.9" r="3" fill="#E69F00"/>
+<circle cx="472.2" cy="117.94" r="3" fill="#E69F00"/>
+<circle cx="502.4" cy="118.42" r="3" fill="#E69F00"/>
+<circle cx="532.6" cy="118.9" r="3" fill="#E69F00"/>
+<circle cx="562.8" cy="117.94" r="3" fill="#E69F00"/>
+<circle cx="623.2" cy="115.1" r="3" fill="#E69F00"/>
+<circle cx="683.6" cy="115.58" r="3" fill="#E69F00"/>
+<circle cx="744" cy="115.58" r="3" fill="#E69F00"/>
+<polyline points="442,105.18 472.2,107.08 502.4,236 532.6,236 562.8,236 623.2,236 683.6,236 744,236" fill="none" stroke="#009E73" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="442" cy="105.18" r="3" fill="#009E73"/>
+<circle cx="472.2" cy="107.08" r="3" fill="#009E73"/>
+<circle cx="502.4" cy="236" r="3" fill="#009E73"/>
+<circle cx="532.6" cy="236" r="3" fill="#009E73"/>
+<circle cx="562.8" cy="236" r="3" fill="#009E73"/>
+<circle cx="623.2" cy="236" r="3" fill="#009E73"/>
+<circle cx="683.6" cy="236" r="3" fill="#009E73"/>
+<circle cx="744" cy="236" r="3" fill="#009E73"/>
+<polyline points="442,235.06 472.2,236 502.4,236 532.6,236 562.8,236 623.2,236 683.6,236 744,236" fill="none" stroke="#D55E00" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="442" cy="235.06" r="3" fill="#D55E00"/>
+<circle cx="472.2" cy="236" r="3" fill="#D55E00"/>
+<circle cx="502.4" cy="236" r="3" fill="#D55E00"/>
+<circle cx="532.6" cy="236" r="3" fill="#D55E00"/>
+<circle cx="562.8" cy="236" r="3" fill="#D55E00"/>
+<circle cx="623.2" cy="236" r="3" fill="#D55E00"/>
+<circle cx="683.6" cy="236" r="3" fill="#D55E00"/>
+<circle cx="744" cy="236" r="3" fill="#D55E00"/>
+<polyline points="442,235.52 472.2,236 502.4,236 532.6,236 562.8,236 623.2,236 683.6,236 744,236" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<circle cx="442" cy="235.52" r="2" fill="#0072B2"/>
+<circle cx="472.2" cy="236" r="2" fill="#0072B2"/>
+<circle cx="502.4" cy="236" r="2" fill="#0072B2"/>
+<circle cx="532.6" cy="236" r="2" fill="#0072B2"/>
+<circle cx="562.8" cy="236" r="2" fill="#0072B2"/>
+<circle cx="623.2" cy="236" r="2" fill="#0072B2"/>
+<circle cx="683.6" cy="236" r="2" fill="#0072B2"/>
+<circle cx="744" cy="236" r="2" fill="#0072B2"/></svg>

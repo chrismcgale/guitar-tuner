@@ -1,0 +1,74 @@
+Notes in the recordings: 105. Notes found: 92. Notes with a usable reference: 90.
+Difference between the two microphones, partial 1, 0.5 s: 0.163 cents RMS
+Change of the pitch between the halves of the window: median -0.44 cents
+Distance of the partials from the fitted string, 0.5 s: median 1.25 cents RMS
+MPM without the high-pass filter: 14 gross errors of 90
+
+Change of the result when white noise is added at 20 dB (no reference is necessary)
+method    median |d|    RMS   notes
+fftPeak      0.05     0.12     61
+yin          0.47     1.12     89
+mpm          0.37     0.96     89
+fit          0.17     0.45     89
+
+Difference from the reference, recording as it is
+string  notes  method    median |d|    RMS     bias   gross
+all        90  fftPeak      0.47     2.88     0.11     29
+all        90  yin          2.60     4.44     1.03      1
+all        90  mpm          2.26     4.31     1.04      1
+all        90  fit          2.53     4.94     0.33      1
+E2         22  fftPeak      2.34     6.23     1.00     13
+E2         22  yin          1.87     4.75     0.79      1
+E2         22  mpm          1.95     4.67     0.95      1
+E2         22  fit          2.45     5.33     0.97      1
+A2          8  fftPeak         -        -        -      8
+A2          8  yin          5.15     7.75    -1.83      0
+A2          8  mpm          4.38     7.58    -1.91      0
+A2          8  fit          1.68     7.33    -4.71      0
+D3         29  fftPeak      0.71     2.45     0.16      5
+D3         29  yin          3.31     4.44     2.12      0
+D3         29  mpm          3.17     4.26     2.13      0
+D3         29  fit          4.06     5.39     2.28      0
+G3         12  fftPeak      0.35     1.18    -0.57      3
+G3         12  yin          2.90     4.16     2.13      0
+G3         12  mpm          2.84     4.02     2.00      0
+G3         12  fit          4.28     4.60    -0.02      0
+B3          2  fftPeak      0.25     0.28    -0.25      0
+B3          2  yin          1.47     1.47    -1.47      0
+B3          2  mpm          1.54     1.55    -1.54      0
+B3          2  fit          3.75     3.98    -3.75      0
+E4         17  fftPeak      0.15     0.28    -0.04      0
+E4         17  yin          0.70     0.91     0.32      0
+E4         17  mpm          0.67     0.89     0.31      0
+E4         17  fit          0.46     1.09    -0.70      0
+
+Difference from the reference, recording with added white noise, SNR 20 dB
+string  notes  method    median |d|    RMS     bias   gross
+all        90  fftPeak      0.54     2.87     0.14     29
+all        90  yin          3.05     4.68     1.27      1
+all        90  mpm          2.57     4.50     1.01      1
+all        90  fit          2.84     4.81     0.36      1
+E2         22  fftPeak      2.31     6.21     1.04     13
+E2         22  yin          2.84     4.76     1.29      1
+E2         22  mpm          2.15     4.87     0.71      1
+E2         22  fit          2.43     5.04     1.03      1
+A2          8  fftPeak         -        -        -      8
+A2          8  yin          5.77     8.02    -1.77      0
+A2          8  mpm          4.27     7.57    -2.23      0
+A2          8  fit          1.73     7.39    -4.62      0
+D3         29  fftPeak      0.88     2.44     0.19      5
+D3         29  yin          3.80     4.99     2.48      0
+D3         29  mpm          3.54     4.65     2.30      0
+D3         29  fit          3.62     5.28     2.18      0
+G3         12  fftPeak      0.14     1.10    -0.44      3
+G3         12  yin          3.06     4.10     2.35      0
+G3         12  mpm          2.94     3.97     2.09      0
+G3         12  fit          4.22     4.38     0.29      0
+B3          2  fftPeak      0.39     0.42    -0.39      0
+B3          2  yin          1.35     1.63    -1.35      0
+B3          2  mpm          1.46     1.92    -1.46      0
+B3          2  fit          3.46     3.78    -3.46      0
+E4         17  fftPeak      0.19     0.31    -0.04      0
+E4         17  yin          0.85     1.25     0.14      0
+E4         17  mpm          0.79     1.09     0.25      0
+E4         17  fit          0.40     1.07    -0.71      0

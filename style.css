@@ -1,0 +1,462 @@
+:root {
+    color-scheme: light;
+    --page: #fdfcf9;
+    --ink: #16150f;
+    --quiet: #5c5a50;
+    --line: #c9c6ba;
+    --accent: #0072b2;
+    --tuned: #007a58;
+    --off: #b34e00;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #11110f;
+    --ink: #ecebe4;
+    --quiet: #a5a397;
+    --line: #45433c;
+    --accent: #56b4e9;
+    --tuned: #2fc995;
+    --off: #f0a045;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --page: #11110f;
+        --ink: #ecebe4;
+        --quiet: #a5a397;
+        --line: #45433c;
+        --accent: #56b4e9;
+        --tuned: #2fc995;
+        --off: #f0a045;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 1rem/1.45 'STIX Two Text', 'Iowan Old Style', Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+
+/* Phone: one column, and the tuner fills the first screen. */
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(100%, 34rem);
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.tuner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: calc(100dvh - 4.5rem);
+}
+
+p,
+h1,
+h2,
+dl,
+dd,
+ul,
+figure {
+    margin: 0;
+}
+
+h1 {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.3rem;
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 600;
+}
+
+button,
+select,
+input {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+}
+
+select option {
+    background: var(--page);
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.display {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+#note {
+    font-size: min(12rem, 44vw, 30dvh);
+    line-height: 1;
+}
+
+/* The octave hangs beside the letter, so the letter stays over the zero of the scale. */
+#note small {
+    position: absolute;
+    margin-top: 2.1em;
+    margin-left: 0.08em;
+    font-size: 0.28em;
+    color: var(--quiet);
+}
+
+.ruler {
+    display: block;
+    width: 100%;
+    margin: 0.75rem 0;
+    overflow: visible;
+}
+
+.ruler line {
+    stroke: var(--ink);
+    stroke-width: 0.16;
+}
+
+.ruler .base {
+    stroke-width: 0.3;
+}
+
+#zone {
+    fill: var(--tuned);
+    opacity: 0.22;
+}
+
+#ticks text {
+    fill: var(--quiet);
+    font-size: 3.6px;
+    text-anchor: middle;
+}
+
+#needle {
+    transition: transform 80ms linear;
+}
+
+#needle line {
+    stroke: var(--off);
+    stroke-width: 0.9;
+}
+
+#advice {
+    color: var(--off);
+    font-size: 1.75rem;
+}
+
+#cents {
+    min-height: 1.45em;
+    color: var(--quiet);
+    font-size: 1.25rem;
+}
+
+[data-state='none'] :is(#note, #advice) {
+    color: var(--quiet);
+}
+
+[data-state='none'] #note {
+    color: var(--line);
+}
+
+[data-state='none'] #advice {
+    font-size: 1.25rem;
+    font-style: italic;
+}
+
+[data-state='none'] #needle {
+    opacity: 0;
+}
+
+[data-state='tuned'] :is(#note, #advice) {
+    color: var(--tuned);
+}
+
+[data-state='tuned'] #needle line {
+    stroke: var(--tuned);
+}
+
+.spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.strings-section {
+    display: grid;
+    justify-items: center;
+}
+
+/* Six strings, as the player sees them. Each one is a button. */
+.strings {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: min(100%, 28rem);
+}
+
+.strings button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    border: 0;
+}
+
+.strings button::before {
+    content: '';
+    width: var(--gauge);
+    height: min(5.5rem, 11dvh);
+    margin-bottom: 0.3rem;
+    background: var(--line);
+}
+
+.strings .active::before {
+    background: var(--accent);
+}
+
+.strings .active b,
+.strings [aria-pressed='true'] b {
+    color: var(--accent);
+}
+
+.strings [aria-pressed='true'] b {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+}
+
+#auto {
+    min-height: 2.25rem;
+    border: 0;
+    color: var(--quiet);
+    font-size: 0.875rem;
+    font-style: italic;
+}
+
+#auto[aria-pressed='false'] {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.sources {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.sources button {
+    flex: 1 1 8rem;
+    max-width: 14rem;
+    min-height: 3rem;
+}
+
+#start:not(.on) {
+    background: var(--ink);
+    color: var(--page);
+}
+
+#message {
+    color: var(--quiet);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+#message:empty {
+    display: none;
+}
+
+/* The graphs. */
+#inside {
+    display: grid;
+    gap: 1.5rem;
+}
+
+figure {
+    position: relative;
+    height: 12.5rem;
+    min-width: 0;
+    min-height: 0;
+}
+
+canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.help {
+    position: absolute;
+    top: -0.35rem;
+    right: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    min-height: 0;
+    padding: 0;
+    border-color: var(--line);
+    border-radius: 50%;
+    color: var(--quiet);
+    font-size: 0.85rem;
+}
+
+/* A larger target for a finger than the drawn circle. */
+.help::after {
+    content: '';
+    position: absolute;
+    inset: -0.6rem;
+}
+
+.tip {
+    position: absolute;
+    top: 1.45rem;
+    right: 0;
+    z-index: 1;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--ink);
+    background: var(--page);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    visibility: hidden;
+}
+
+.help:hover + .tip,
+.help:focus-visible + .tip,
+.help[aria-expanded='true'] + .tip {
+    visibility: visible;
+}
+
+#hold[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--page);
+}
+
+/* Wide screen: the tuner on the left, the graphs beside it, all on one screen if it is high enough. */
+@media (min-width: 60rem) {
+    main {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 3rem;
+        width: min(100%, 100rem);
+        height: max(100dvh, 42rem);
+        padding-inline: 2rem;
+    }
+
+    h1 {
+        grid-column: 1 / -1;
+    }
+
+    .tuner {
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #inside {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        column-gap: 2rem;
+        min-height: 0;
+    }
+
+    figure {
+        height: auto;
+    }
+
+    #note {
+        font-size: min(11rem, 13vw, 26dvh);
+    }
+}
+
+details {
+    border-top: 1px solid var(--line);
+}
+
+summary {
+    padding: 0.75rem 0 0;
+    color: var(--quiet);
+    font-size: 0.875rem;
+    text-align: center;
+    cursor: pointer;
+}
+
+.settings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+label {
+    display: grid;
+    gap: 0.3rem;
+    color: var(--quiet);
+    font-size: 0.875rem;
+}
+
+label :is(select, input) {
+    width: 100%;
+}
+
+dl {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+dt,
+.hint {
+    color: var(--quiet);
+}
+
+.hint {
+    font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #needle {
+        transition: none;
+    }
+}
