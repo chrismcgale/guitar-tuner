@@ -13,12 +13,15 @@ export async function loadWorklet() {
 }
 
 /**
+ * @param {AudioContext} context  made by the click, and closed by the returned function
  * @param {string} workletUrl
  * @param {Worker} worker
- * @param {() => void} onEnd  the device stopped, for example because it was unplugged
+ * @param {{ onEnd: () => void, onLive: (live: boolean) => void }} on
+ *     onEnd: the device stopped, for example because it was unplugged.
+ *     onLive: the audio paused or continued, for example for a phone call or a muted device.
  * @returns {Promise<() => void>} a function that stops the microphone
  */
-export async function startMicrophone(workletUrl, worker, onEnd) {
+export async function startMicrophone(context, workletUrl, worker, { onEnd, onLive }) {
     // These three functions improve speech. They change the level and the partials of a string.
     const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -28,8 +31,20 @@ export async function startMicrophone(workletUrl, worker, onEnd) {
             channelCount: 1,
         },
     });
-    const context = new AudioContext();
+    const [audioTrack] = stream.getAudioTracks();
+    let isMuted = audioTrack.muted;
+    let isStopped = false;
+    const report = () => {
+        if (!isStopped) onLive(!isMuted && context.state === 'running');
+    };
+    // A suspended context starts again after a touch or when the page is visible again.
+    const resume = () => {
+        if (context.state !== 'running' && !document.hidden) context.resume().catch(() => {});
+    };
     const stop = () => {
+        isStopped = true;
+        document.removeEventListener('pointerdown', resume);
+        document.removeEventListener('visibilitychange', resume);
         for (const track of stream.getTracks()) track.stop();
         if (context.state !== 'closed') context.close();
     };
@@ -46,7 +61,19 @@ export async function startMicrophone(workletUrl, worker, onEnd) {
         capture.port.onmessage = ({ data }) => worker.postMessage({ block: data }, [data.buffer]);
         // The output is silent. The connection makes each browser run the node.
         source.connect(capture).connect(context.destination);
-        stream.getAudioTracks()[0].addEventListener('ended', onEnd);
+        audioTrack.addEventListener('ended', onEnd);
+        audioTrack.addEventListener('mute', () => {
+            isMuted = true;
+            report();
+        });
+        audioTrack.addEventListener('unmute', () => {
+            isMuted = false;
+            report();
+        });
+        context.addEventListener('statechange', report);
+        document.addEventListener('pointerdown', resume);
+        document.addEventListener('visibilitychange', resume);
+        report();
     } catch (error) {
         stop();
         throw error;

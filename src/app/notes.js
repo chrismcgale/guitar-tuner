@@ -6,6 +6,17 @@ import { cents } from '../pitch/common.js';
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const MIDI_A4 = 69;
 
+/**
+ * The page says "In tune" inside this limit. On 89 recorded notes of a nylon guitar, the result and
+ * the measured partial 1 differ by 2.5 cents (median), so a limit of 2 cents is not supported.
+ */
+export const IN_TUNE_CENTS = 5;
+/**
+ * Automatic detection gives no string beyond this distance. Adjacent strings are at most 700 cents
+ * apart, so this removes only high or low sounds and the middle of the widest gap.
+ */
+export const MAX_AUTO_CENTS = 300;
+
 /** The MIDI numbers of the open strings, from string 6 (lowest) to string 1. */
 export const TUNINGS = Object.freeze({
     standard: { label: 'Standard', midi: [40, 45, 50, 55, 59, 64] },
@@ -35,9 +46,11 @@ export function nearestNote(hz, a4Hz) {
  * @param {number} hz
  * @param {number[]} midi  the open strings
  * @param {number} a4Hz
- * @returns {number} the index of the string with the smallest distance in cents
+ * @returns {number | null} the index of the string with the smallest distance in cents, or null if
+ *     each string is more than MAX_AUTO_CENTS away
  */
 export function nearestString(hz, midi, a4Hz) {
     const distances = midi.map((m) => Math.abs(cents(hz, noteHz(m, a4Hz))));
-    return distances.indexOf(Math.min(...distances));
+    const smallest = Math.min(...distances);
+    return smallest <= MAX_AUTO_CENTS ? distances.indexOf(smallest) : null;
 }

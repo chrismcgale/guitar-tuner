@@ -76,6 +76,22 @@ test('the tracker ignores one octave error, and follows a new note', () => {
     assert.equal(track(tone(147)).hz, 147);
 });
 
+test('a new note needs two frames that agree with each other', () => {
+    const track = createTracker();
+    for (let i = 0; i < 3; i++) track(tone(82));
+    assert.equal(track(tone(200)).hz, 82);
+    assert.equal(track(tone(400)).hz, 82);
+    assert.equal(track(tone(401)).hz, 400.5);
+});
+
+test('automatic detection gives no string for a sound far from all strings', () => {
+    const { midi } = TUNINGS.standard;
+    assert.equal(nearestString(1000, midi, 440), null);
+    assert.equal(nearestString(40, midi, 440), null);
+    assert.equal(nearestString(noteHz(64 + 2.9, 440), midi, 440), 5);
+    assert.equal(nearestString(noteHz(64 + 3.1, 440), midi, 440), null);
+});
+
 test('the median', () => {
     assert.equal(median([5, 1, 9]), 5);
     assert.equal(median([4, 1, 9, 2]), 3);

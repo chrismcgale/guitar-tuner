@@ -55,9 +55,17 @@ async function withTuner(name, samples, sampleRate, check) {
         for (const domain of ['Runtime', 'Log', 'Network', 'Page']) await page.send(`${domain}.enable`);
         await page.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+                const Node = AudioWorkletNode;
+                window.AudioWorkletNode = class extends Node {
+                    constructor(context, ...rest) {
+                        super(context, ...rest);
+                        window.audio = { context, node: this };
+                    }
+                };
                 navigator.mediaDevices.getUserMedia = async (constraints) => {
                     const stream = await open(constraints);
-                    window.trackSettings = stream.getAudioTracks()[0].getSettings();
+                    window.audioTrack = stream.getAudioTracks()[0];
+                    window.trackSettings = window.audioTrack.getSettings();
                     return stream;
                 };`,
         });
@@ -112,7 +120,7 @@ OPEN_STRINGS.forEach(({ name, hz }, i) => {
             assert.ok(withPitch.every((d) => d.note === name), withPitch.map((d) => d.note).join());
             const shown = median(withPitch.map((d) => d.cents));
             assert.ok(Math.abs(shown - OFFSETS[i]) <= 1, `the page shows ${shown} cents`);
-            const advice = Math.abs(OFFSETS[i]) <= 2 ? /In tune/ : OFFSETS[i] < 0 ? /Tune up/ : /Tune down/;
+            const advice = Math.abs(OFFSETS[i]) <= 5 ? /In tune/ : OFFSETS[i] < 0 ? /Tune up/ : /Tune down/;
             assert.match(withPitch.at(-1).advice, advice);
             console.log(`    ${name}: true ${OFFSETS[i]} cents, shown ${shown} cents`);
         });
@@ -151,6 +159,59 @@ test('the display goes to "No signal" when the sound stops', async () => {
     });
 });
 
+/**
+ * Each way for the audio to stop while the page shows "In tune". The display must clear.
+ */
+for (const [name, interrupt, resume] of [
+    ['the audio context is suspended', 'window.audio.context.suspend()', 'window.audio.context.resume()'],
+    ['the device is muted', "window.audioTrack.dispatchEvent(new Event('mute'))", "window.audioTrack.dispatchEvent(new Event('unmute'))"],
+    // No event at all: only the absence of frames shows it.
+    ['the frames stop', 'window.saved = window.audio.node.port.onmessage; window.audio.node.port.onmessage = null', 'window.audio.node.port.onmessage = window.saved'],
+]) {
+    test(`"In tune" does not stay when ${name}`, async () => {
+        await withTuner('interrupt', stringSignal(110, 48000), 48000, async (page) => {
+            const isTuned = async () => (await readDisplay(page)).state === 'tuned';
+            await waitFor(isTuned, 6000, 'in tune');
+            await page.evaluate(`{ ${interrupt}; }`);
+            await sleep(1000);
+            const after = await readDisplays(page, 20);
+            assert.ok(after.every((d) => d.state === 'none' && d.note === '–' && !/In tune/.test(d.advice)), JSON.stringify(after[0]));
+            assert.equal(await page.evaluate(`document.getElementById('cents').textContent`), '');
+            await page.evaluate(`{ ${resume}; }`);
+            await waitFor(isTuned, 6000, 'in tune again');
+        });
+    });
+}
+
+test('automatic mode gives no instruction for a 1000 Hz tone', async () => {
+    const tone = Float64Array.from({ length: 4 * 48000 }, (_, n) => 0.2 * Math.sin((2 * Math.PI * 1000 * n) / 48000));
+    await withTuner('far', tone, 48000, async (page) => {
+        await waitFor(async () => (await readDisplay(page)).advice === 'Not near a string', 5000, 'the message');
+        const shown = await readDisplays(page, 20);
+        assert.ok(shown.every((d) => d.note === '–' && d.state === 'none'), JSON.stringify(shown[0]));
+    });
+});
+
+test('nothing overlaps and nothing is too wide at 360 pixels', async () => {
+    await withTuner('narrow', stringSignal(110, 48000), 48000, async (page) => {
+        await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
+        await waitFor(async () => (await readDisplay(page)).state !== 'none', 6000, 'a pitch');
+        for (const open of [false, true]) {
+            const layout = await page.evaluate(`{
+                document.querySelector('details').open = ${open};
+                const boxes = ['h1', '.dial', '#advice', '#cents', '#strings', '#auto', '#start', 'details']
+                    .map((s) => document.querySelector(s).getBoundingClientRect());
+                ({
+                    wide: document.documentElement.scrollWidth,
+                    overlaps: boxes.filter((b, i) => i > 0 && b.top < boxes[i - 1].bottom - 0.5).length,
+                })
+            }`);
+            assert.ok(layout.wide <= 360, `${layout.wide} pixels wide`);
+            assert.equal(layout.overlaps, 0);
+        }
+    });
+});
+
 test('the keyboard, the tuning and A4 change the target', async () => {
     await withTuner('controls', stringSignal(110, 48000), 48000, async (page) => {
         const press = async (key) => {
@@ -162,17 +223,17 @@ test('the keyboard, the tuning and A4 change the target', async () => {
             page.evaluate(`{ const e = document.getElementById('${id}'); e.value = '${value}'; e.dispatchEvent(new Event('change')); }`);
         await press('1');
         assert.equal(await text('note'), 'E4');
-        assert.equal(await text('target'), 'target 329.63 Hz');
+        assert.equal(await text('target'), '329.63 Hz');
         await press('6');
         assert.equal(await text('note'), 'E2');
         await change('tuning', 'dropD');
         await press('6');
-        assert.equal(await text('target'), 'target 73.42 Hz');
+        assert.equal(await text('target'), '73.42 Hz');
         await press('0');
         await change('a4', '442');
         await sleep(300);
         assert.equal(await text('note'), 'A2');
-        assert.equal(await text('target'), 'target 110.50 Hz');
+        assert.equal(await text('target'), '110.50 Hz');
         // 1200 log2(440 / 442) = -7.85 cents.
         assert.ok(Math.abs((await readDisplay(page)).cents + 7.85) < 1);
         await change('a4', '9999');

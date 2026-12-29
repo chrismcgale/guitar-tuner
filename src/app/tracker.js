@@ -29,7 +29,8 @@ export function createTracker() {
     /** @type {FrameResult[]} */
     let recent = [];
     let misses = 0;
-    let strays = 0;
+    /** @type {FrameResult | null} a frame that may be the start of a new note */
+    let candidate = null;
 
     return (frame) => {
         const isClear =
@@ -38,14 +39,17 @@ export function createTracker() {
             frame.levelDb >= TRACKER.minLevelDb;
         misses = isClear ? 0 : misses + 1;
         if (misses >= TRACKER.framesToHide) recent = [];
-        if (isClear && isNewNote(recent, frame.hz)) {
-            strays += 1;
-            if (strays >= 2) {
-                recent = [frame];
-                strays = 0;
+        if (!isClear) {
+            candidate = null;
+        } else if (recent.length > 0 && isFar(frame.hz, median(recent.map((f) => f.hz)))) {
+            if (candidate !== null && !isFar(frame.hz, candidate.hz)) {
+                recent = [candidate, frame];
+                candidate = null;
+            } else {
+                candidate = frame;
             }
-        } else if (isClear) {
-            strays = 0;
+        } else {
+            candidate = null;
             recent = [...recent, frame].slice(-TRACKER.medianOf);
         }
         if (recent.length < TRACKER.framesToShow) return null;
@@ -57,10 +61,9 @@ export function createTracker() {
     };
 }
 
-/** @param {FrameResult[]} recent @param {number} hz */
-function isNewNote(recent, hz) {
-    if (recent.length === 0) return false;
-    const ratio = hz / median(recent.map((f) => f.hz));
+/** @param {number} hz @param {number} reference */
+function isFar(hz, reference) {
+    const ratio = hz / reference;
     return Math.max(ratio, 1 / ratio) > TRACKER.newNoteRatio;
 }
 

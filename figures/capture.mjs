@@ -67,13 +67,13 @@ function tunedUpString() {
     return x;
 }
 
-async function openTuner(url, samples, theme, width, height) {
+async function openTuner(url, samples, theme, width, height, scale) {
     const wav = path.join(folder, 'input.wav');
     writeFileSync(wav, writeWav(samples, RATE));
     const page = await openChrome(wav);
     await page.send('Page.enable');
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
-    await setSize(page, width, height, 1.5);
+    await setSize(page, width, height, scale);
     await page.send('Emulation.setScrollbarsHidden', { hidden: true });
     await page.send('Page.navigate', { url });
     await waitFor(() => page.evaluate(`document.querySelectorAll('#strings button').length === 6`), 10000, 'the page');
@@ -83,7 +83,7 @@ async function openTuner(url, samples, theme, width, height) {
 }
 
 async function captureTuning(url) {
-    const page = await openTuner(url, tunedUpString(), 'light', 440, 500);
+    const page = await openTuner(url, tunedUpString(), 'light', 390, 760, 1);
     try {
         const shots = [];
         const start = performance.now();
@@ -103,19 +103,21 @@ async function captureTuning(url) {
     writeGif(path.join(folder, 'app-%04d.png'), path.join(OUT, 'tuning.gif'));
 }
 
-async function captureThemes(url) {
+/** A phone in portrait with the dark theme, and a laptop with the light theme. */
+async function captureScreens(url) {
     const steady = (hz) => render(pluckedString({ hz, b: 1e-4, decay: 0.3 }, uniformSource(2)), 6 * RATE, RATE).map((v) => 0.2 * v);
-    for (const [name, theme, hz, width, height] of [
-        ['light', 'light', 110 * 2 ** (-8.4 / 1200), 440, 815],
-        ['dark', 'dark', 195.9977 * 2 ** (14.2 / 1200), 440, 815],
-        ['phone', 'dark', 146.8324 * 2 ** (0.6 / 1200), 320, 815],
+    for (const [name, theme, hz, width, height, scale] of [
+        ['phone', 'dark', 110 * 2 ** (-14.2 / 1200), 390, 844, 2],
+        ['laptop', 'light', 146.8324 * 2 ** (0.6 / 1200), 1440, 900, 1],
     ]) {
-        const page = await openTuner(url, steady(hz), theme, width, height);
+        const page = await openTuner(url, steady(hz), theme, width, height, scale);
         try {
             await waitFor(() => page.evaluate(`document.body.dataset.state !== 'none'`), 5000, 'a pitch');
             await sleep(600);
-            const overflow = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
-            if (overflow > 0) throw new Error(`${name}: the page is ${overflow} pixels too wide`);
+            const [wide, tall] = await page.evaluate(
+                '[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]',
+            );
+            if (wide > 0 || tall > 0) throw new Error(`${name}: the page is ${wide} by ${tall} pixels too large`);
             writeFileSync(path.join(OUT, `app-${name}.png`), await screenshot(page));
         } finally {
             await page.close();
@@ -149,7 +151,7 @@ async function captureStiffness() {
 const server = await serve(0);
 try {
     await captureTuning(server.url);
-    await captureThemes(server.url);
+    await captureScreens(server.url);
     await captureStiffness();
 } finally {
     server.close();
