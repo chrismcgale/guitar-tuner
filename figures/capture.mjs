@@ -103,50 +103,35 @@ async function captureTuning(url) {
     writeGif(path.join(folder, 'app-%04d.png'), path.join(OUT, 'tuning.gif'));
 }
 
-/** A phone in portrait with the dark theme, and a laptop with the light theme. */
+/**
+ * A phone in portrait with the dark theme, and a laptop with the light theme, each with the built-in
+ * test string after two plucks.
+ */
 async function captureScreens(url) {
-    const steady = (hz) => render(pluckedString({ hz, b: 1e-4, decay: 0.3 }, uniformSource(2)), 6 * RATE, RATE).map((v) => 0.2 * v);
-    for (const [name, theme, hz, width, height, scale] of [
-        ['phone', 'dark', 110 * 2 ** (-14.2 / 1200), 390, 844, 2],
-        ['laptop', 'light', 146.8324 * 2 ** (0.6 / 1200), 1440, 900, 1],
+    const wav = path.join(folder, 'silence.wav');
+    writeFileSync(wav, writeWav(new Float64Array(RATE), RATE));
+    for (const [theme, width, height, scale, names] of [
+        ['dark', 390, 844, 2, ['app-phone']],
+        ['light', 1440, 900, 1, ['app-laptop']],
     ]) {
-        const page = await openTuner(url, steady(hz), theme, width, height, scale);
-        try {
-            await waitFor(() => page.evaluate(`document.body.dataset.state !== 'none'`), 5000, 'a pitch');
-            await sleep(600);
-            const [wide, tall] = await page.evaluate(
-                '[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]',
-            );
-            if (wide > 0 || tall > 0) throw new Error(`${name}: the page is ${wide} by ${tall} pixels too large`);
-            writeFileSync(path.join(OUT, `app-${name}.png`), await screenshot(page));
-        } finally {
-            await page.close();
-        }
-    }
-}
-
-/** The "Look inside" view with the built-in synthetic string, after two plucks. The whole page. */
-async function captureInside(url) {
-    for (const [name, theme, width, height, scale] of [
-        ['inside-phone', 'dark', 390, 844, 1.5],
-        ['inside-laptop', 'light', 1440, 900, 1],
-    ]) {
-        const wav = path.join(folder, 'silence.wav');
-        writeFileSync(wav, writeWav(new Float64Array(RATE), RATE));
         const page = await openChrome(wav);
         try {
             await page.send('Page.enable');
             await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
             await setSize(page, width, height, scale);
-            await page.send('Page.navigate', { url: `${url}#inside` });
+            await page.send('Emulation.setScrollbarsHidden', { hidden: true });
+            await page.send('Page.navigate', { url });
             await waitFor(() => page.evaluate(`document.querySelectorAll('#strings button').length === 6`), 10000, 'the page');
             await page.evaluate(`document.getElementById('synth').click()`);
             await sleep(7200);
-            const wide = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
-            if (wide > 0) throw new Error(`${name}: the page is ${wide} pixels too wide`);
-            console.log(`${name}: one draw of the graphs takes ${await page.evaluate(`document.getElementById('inside').dataset.drawMs`)} ms`);
-            const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-            writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+            const [wide, tall] = await page.evaluate(
+                '[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]',
+            );
+            if (wide > 0 || (width > 1000 && tall > 0)) throw new Error(`${width}: the page is ${wide} by ${tall} pixels too large`);
+            for (const name of names) {
+                const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
+                writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+            }
         } finally {
             await page.close();
         }
@@ -180,7 +165,6 @@ const server = await serve(0);
 try {
     await captureTuning(server.url);
     await captureScreens(server.url);
-    await captureInside(server.url);
     await captureStiffness();
 } finally {
     server.close();

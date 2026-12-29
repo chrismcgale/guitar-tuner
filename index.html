@@ -18,120 +18,94 @@
     </head>
     <body data-state="none">
         <main>
-            <header>
-                <h1>Pluck</h1>
-                <nav>
-                    <a href="#tune">Tune</a>
-                    <a href="#inside">Look inside</a>
-                </nav>
-            </header>
+            <h1>Pluck</h1>
 
-            <section class="display" aria-label="Pitch">
-                <p id="note">–</p>
-                <svg class="ruler" viewBox="-54 -13 108 21" aria-hidden="true">
-                    <rect id="zone" y="-11" height="11" />
-                    <g id="ticks"></g>
-                    <line class="base" x1="-50" y1="0" x2="50" y2="0" />
-                    <g id="needle"><line x1="0" y1="-12.5" x2="0" y2="0" /></g>
-                </svg>
-                <p id="advice">Not listening</p>
-                <p id="cents"></p>
-            </section>
-            <p id="spoken" class="spoken" role="status"></p>
+            <div class="tuner">
+                <section class="display" aria-label="Pitch">
+                    <p id="note">–</p>
+                    <svg class="ruler" viewBox="-54 -13 108 21" aria-hidden="true">
+                        <rect id="zone" y="-11" height="11" />
+                        <g id="ticks"></g>
+                        <line class="base" x1="-50" y1="0" x2="50" y2="0" />
+                        <g id="needle"><line x1="0" y1="-12.5" x2="0" y2="0" /></g>
+                    </svg>
+                    <p id="advice">Not listening</p>
+                    <p id="cents"></p>
+                </section>
+                <p id="spoken" class="spoken" role="status"></p>
 
-            <section id="inside" aria-label="Look inside">
-                <p class="bar">
-                    <span id="readout">Stopped</span>
-                    <button id="hold" type="button" aria-pressed="false">Hold the graphs</button>
-                </p>
-                <figure>
-                    <figcaption>
-                        <h2>1. The sound</h2>
-                        <p>85 ms of the input, after a filter that removes rumble.</p>
-                    </figcaption>
-                    <canvas id="wave" role="img" aria-label="The sound"></canvas>
-                </figure>
-                <figure>
-                    <figcaption>
-                        <h2>2. The period</h2>
-                        <p>Shift the sound against itself: the first high peak of the likeness is one period.</p>
-                    </figcaption>
-                    <canvas id="period" role="img" aria-label="The period"></canvas>
-                    <p class="value">Period: <span id="period-value">–</span></p>
-                </figure>
-                <figure>
-                    <figcaption>
-                        <h2>3. The spectrum</h2>
-                        <p>A Fourier transform shows each partial (dot), and the grey lines are exact multiples of partial 1.</p>
-                    </figcaption>
-                    <canvas id="spectrum" role="img" aria-label="The spectrum"></canvas>
-                </figure>
-                <figure>
-                    <figcaption>
-                        <h2>4. The stiffness</h2>
-                        <p>A stiff string has sharp high partials: a curve with two unknowns, partial 1 and B, fits them and gives the pitch.</p>
-                    </figcaption>
-                    <canvas id="stiff" role="img" aria-label="The stiffness"></canvas>
-                    <p class="value">Fit: <span id="fit-value">–</span></p>
-                </figure>
-                <figure>
-                    <figcaption>
-                        <h2>5. The spectrum over time</h2>
-                        <p>Each partial is a horizontal line that fades after the pluck.</p>
-                    </figcaption>
-                    <canvas id="ridges" role="img" aria-label="The spectrum over time"></canvas>
-                </figure>
-                <figure>
-                    <figcaption>
-                        <h2>6. The decay of each partial</h2>
-                        <p>High partials usually die first, so the tone becomes purer.</p>
-                    </figcaption>
-                    <canvas id="decay" role="img" aria-label="The decay of each partial"></canvas>
-                    <ul class="key"><li>partial 1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ul>
-                </figure>
-                <p class="hint">
-                    Graphs 2 to 4 keep the last clear note. The synthetic string obeys the model of graph 4
-                    exactly, and a real string does not.
-                </p>
-            </section>
+                <section class="strings-section" aria-label="String">
+                    <div id="strings" class="strings"></div>
+                    <button id="auto" type="button" aria-pressed="true">Find the string automatically</button>
+                </section>
 
-            <section class="strings-section" aria-label="String">
-                <div id="strings" class="strings"></div>
-                <button id="auto" type="button" aria-pressed="true">Find the string automatically</button>
-            </section>
-
-            <div class="sources">
-                <button id="start" type="button">Use the microphone</button>
-                <button id="synth" type="button">Play a test string</button>
-            </div>
-            <p id="message" role="alert"></p>
-            <details>
-                <summary><span id="summary"></span></summary>
-                <div class="settings">
-                    <label>Tuning <select id="tuning"></select></label>
-                    <label>
-                        A4 in Hz
-                        <input id="a4" type="number" min="400" max="480" step="0.1" inputmode="decimal" />
-                    </label>
-                    <label>
-                        Theme
-                        <select id="theme">
-                            <option value="system">System</option>
-                            <option value="light">Light</option>
-                            <option value="dark">Dark</option>
-                        </select>
-                    </label>
+                <div class="sources">
+                    <button id="start" type="button">Use the microphone</button>
+                    <button id="synth" type="button">Play a test string</button>
+                    <button id="hold" type="button" aria-pressed="false">Hold graphs</button>
                 </div>
-                <dl>
-                    <div><dt>Target</dt><dd id="target">–</dd></div>
-                    <div><dt>Heard</dt><dd id="heard">–</dd></div>
-                    <div><dt>Stiffness B</dt><dd id="stiffness">–</dd></div>
-                </dl>
-                <p class="hint">
-                    “In tune” means 5 cents or less. Keys 1 to 6 select a string, and 0 is automatic. The
-                    audio stays on this device.
-                </p>
-            </details>
+                <p id="message" role="alert"></p>
+                <details>
+                    <summary><span id="summary"></span></summary>
+                    <div class="settings">
+                        <label>Tuning <select id="tuning"></select></label>
+                        <label>
+                            A4 in Hz
+                            <input id="a4" type="number" min="400" max="480" step="0.1" inputmode="decimal" />
+                        </label>
+                        <label>
+                            Theme
+                            <select id="theme">
+                                <option value="system">System</option>
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                            </select>
+                        </label>
+                    </div>
+                    <dl>
+                        <div><dt>Target</dt><dd id="target">–</dd></div>
+                        <div><dt>Heard</dt><dd id="heard">–</dd></div>
+                        <div><dt>Stiffness B</dt><dd id="stiffness">–</dd></div>
+                    </dl>
+                    <p class="hint">
+                        “In tune” means 5 cents or less. Keys 1 to 6 select a string, and 0 is automatic. The
+                        audio stays on this device.
+                    </p>
+                </details>
+            </div>
+
+            <section id="inside" aria-label="How the pitch is found">
+                <figure>
+                    <canvas id="wave" role="img" aria-label="Waveform"></canvas>
+                    <button class="help" type="button" aria-label="About: Waveform" aria-expanded="false" aria-describedby="tip-wave">?</button>
+                    <span class="tip" id="tip-wave" role="tooltip">The last 85 ms of sound.</span>
+                </figure>
+                <figure>
+                    <canvas id="period" role="img" aria-label="Period"></canvas>
+                    <button class="help" type="button" aria-label="About: Period" aria-expanded="false" aria-describedby="tip-period">?</button>
+                    <span class="tip" id="tip-period" role="tooltip">The first high peak is one period.</span>
+                </figure>
+                <figure>
+                    <canvas id="spectrum" role="img" aria-label="Spectrum"></canvas>
+                    <button class="help" type="button" aria-label="About: Spectrum" aria-expanded="false" aria-describedby="tip-spectrum">?</button>
+                    <span class="tip" id="tip-spectrum" role="tooltip">Dots are partials; lines, exact multiples.</span>
+                </figure>
+                <figure>
+                    <canvas id="stiff" role="img" aria-label="Stiffness"></canvas>
+                    <button class="help" type="button" aria-label="About: Stiffness" aria-expanded="false" aria-describedby="tip-stiff">?</button>
+                    <span class="tip" id="tip-stiff" role="tooltip">Stiffness makes high partials sharp.</span>
+                </figure>
+                <figure>
+                    <canvas id="ridges" role="img" aria-label="Spectrum over time"></canvas>
+                    <button class="help" type="button" aria-label="About: Spectrum over time" aria-expanded="false" aria-describedby="tip-ridges">?</button>
+                    <span class="tip" id="tip-ridges" role="tooltip">Each line is a partial that fades.</span>
+                </figure>
+                <figure>
+                    <canvas id="decay" role="img" aria-label="Decay of partials 1 to 6"></canvas>
+                    <button class="help" type="button" aria-label="About: Decay of partials 1 to 6" aria-expanded="false" aria-describedby="tip-decay">?</button>
+                    <span class="tip" id="tip-decay" role="tooltip">Level of partials 1 to 6 as they decay.</span>
+                </figure>
+            </section>
         </main>
     </body>
 </html>

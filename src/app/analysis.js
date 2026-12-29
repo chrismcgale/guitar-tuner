@@ -1,5 +1,5 @@
 /**
- * The intermediate results of one frame, for the "Look inside" view. They come from the same
+ * The intermediate results of one frame, for the graphs beside the tuner. They come from the same
  * functions that give the pitch of the tuner, so the graphs show what the tuner computes.
  */
 import { DEFAULT_RANGE, hannWindow, withoutMean } from '../pitch/common.js';

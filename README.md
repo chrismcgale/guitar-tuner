@@ -33,27 +33,26 @@ In automatic mode, a sound more than 300 cents from each string gets no string a
 stops for 0.5 s, for example for a phone call or a muted device, the page removes the last pitch.
 
 <p align="center">
-  <img src="docs/img/app-phone.png" width="24%" alt="Tuning view on a phone, dark theme: A2, 14 cents flat, tune up.">
-  <img src="docs/img/app-laptop.png" width="70%" alt="Tuning view on a laptop, light theme: D3, in tune.">
+  <img src="docs/img/app-laptop.png" width="100%" alt="The page on a laptop: the note A2, 12 cents flat, and beside it the waveform, likeness curve, spectrum, stiffness fit, spectrum over time and decay of six partials.">
 </p>
-
-*Tuning view in headless Chrome: a phone screen of 390 by 844 pixels and a laptop screen of 1440 by 900. The
-inputs are synthetic strings at −14.2 and +0.6 cents.*
-
-## Look inside
-
-The second view draws the intermediate results of the same functions that give the pitch: the input frame, the
-likeness curve of MPM, the spectrum from the FFT of this repo, the fit of the stiff string, the spectrum over
-time and the level of partials 1 to 6.
 
 <p align="center">
-  <img src="docs/img/inside-laptop.png" width="70%" alt="Six graphs on a laptop screen: waveform, likeness curve, spectrum, partial offsets with the fitted curve, spectrogram and decay of six partials.">
-  <img src="docs/img/inside-phone.png" width="24%" alt="The same six graphs in one column on a phone screen, dark theme.">
+  <img src="docs/img/app-phone.png" width="30%" alt="The tuner on a phone screen with the dark theme.">
 </p>
 
-*Headless Chrome, the built-in synthetic A2 at −12 cents, after two plucks. This string obeys the model that the
-fit uses, so graph 4 is exact. One draw of the six graphs took 1 to 3 ms on a Core Ultra 9 285H. I did not
-measure a phone.*
+*Headless Chrome with the built-in synthetic A2 string at −12 cents, after two plucks: a laptop screen of 1440 by
+900 pixels and the first screen of a phone of 390 by 844. On the phone, the graphs follow below.*
+
+## The graphs
+
+The graphs show the intermediate results of the same functions that give the pitch: the input frame, the
+likeness curve of MPM, the spectrum from the FFT of this repo, the fit of the stiff string, the spectrum over
+time and the level of partials 1 to 6. The question mark of each graph explains it in one line.
+
+Before you start, the graphs show an example. The page computes it from the synthetic string, asks for no
+permission and plays no sound. After a stop, the graphs keep the last data. The synthetic string obeys the model
+that the fit uses, so its stiffness graph is exact, and a real string is not. One draw of the six graphs took 1
+to 3 ms on a Core Ultra 9 285H. I did not measure a phone.
 
 ## Why stiffness matters
 

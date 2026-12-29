@@ -1,5 +1,5 @@
 /**
- * The "Look inside" view: draws the intermediate results of the Worker on canvases. Each mark comes
+ * The graphs under or beside the tuner: draws the intermediate results of the Worker on canvases. Each mark comes
  * from those numbers.
  */
 import { cents } from '../pitch/common.js';
@@ -22,6 +22,8 @@ export function createInside() {
     let decay = [];
     let elapsed = 0;
     let isDirty = false;
+    /** True while the graphs show the built-in example and not the input. */
+    let isExample = false;
     let drawMs = 0;
 
     const image = document.createElement('canvas');
@@ -58,7 +60,8 @@ export function createInside() {
     }
 
     /** @param {{ clarity: number, levelDb: number, inside: ReturnType<import('./analysis.js').inspectFrame> }} frame */
-    function push({ clarity, levelDb, inside }) {
+    function push({ clarity, levelDb, inside }, example = false) {
+        isExample = example;
         // Half of each frame is new.
         const step = inside.wave.length / 2 / inside.sampleRate;
         elapsed += step;
@@ -74,6 +77,7 @@ export function createInside() {
 
     function clear() {
         latest = note = null;
+        isExample = false;
         decay = [];
         imageContext.clearRect(0, 0, image.width, image.height);
         isDirty = true;
@@ -94,7 +98,7 @@ export function createInside() {
         const g = canvas.getContext('2d');
         g.setTransform(ratio, 0, 0, ratio, 0, 0);
         g.clearRect(0, 0, width, height);
-        const box = { left: 40, right: width - 16, top: 18, bottom: height - 32 };
+        const box = { left: 40, right: width - 16, top: 22, bottom: height - 30 };
         const toX = (v) => box.left + ((v - x[0]) / (x[1] - x[0])) * (box.right - box.left);
         const toY = (v) => box.bottom - ((v - y[0]) / (y[1] - y[0])) * (box.bottom - box.top);
         g.strokeStyle = colour.ink;
@@ -121,6 +125,10 @@ export function createInside() {
         for (const v of yTicks) g.fillText(String(v).replace('-', '−'), box.left - 5, toY(v) + 4);
         g.textAlign = 'left';
         g.fillText(yLabel, 4, 11);
+        if (isExample) {
+            g.font = `italic ${g.font}`;
+            g.fillText('example', 4, height - 2);
+        }
         return { g, box, toX, toY };
     }
 
@@ -162,13 +170,22 @@ export function createInside() {
         if (wave) trace(p, wave, (i) => (1000 * i) / latest.sampleRate, colour.ink, 1);
     }
 
+    /** A number at the top of a graph, left of its help button. It is also the label for screen readers. */
+    function value({ g, box }, canvas, name, text, colour) {
+        g.fillStyle = colour.ink;
+        g.textAlign = 'right';
+        g.fillText(text, box.right - 30, 11);
+        const label = text ? `${name}: ${text}` : name;
+        if (canvas.getAttribute('aria-label') !== label) canvas.setAttribute('aria-label', label);
+    }
+
     function drawPeriod(colour) {
         const nsdf = note?.nsdf;
         const lagMs = (i) => (1000 * i) / note.sampleRate;
         const maxMs = note ? Math.min(Math.ceil(lagMs(nsdf.length - 1)), Math.ceil((2600 / note.mpmHz) * 1)) : 15;
         const step = maxMs > 10 ? 5 : 2;
         const p = plot($('period'), { x: [0, maxMs], y: [-1, 1], xTicks: Array.from({ length: Math.floor(maxMs / step) + 1 }, (_, i) => i * step), yTicks: [-1, 0, 1], xLabel: 'shift [ms]', yLabel: 'likeness' }, colour);
-        $('period-value').textContent = note ? `${(1000 / note.mpmHz).toFixed(3)} ms, which is ${note.mpmHz.toFixed(2)} Hz` : '–';
+        value(p, $('period'), 'Period', note ? `${(1000 / note.mpmHz).toFixed(2)} ms = ${note.mpmHz.toFixed(2)} Hz` : '', colour);
         if (!note) return;
         trace(p, nsdf, lagMs, colour.ink);
         const lag = note.sampleRate / note.mpmHz;
@@ -204,7 +221,8 @@ export function createInside() {
         }
         trace(p, shown.spectrum, (i) => i * shown.binHz, colour.ink, 1);
         for (const { h, hz, db } of note?.partials ?? []) {
-            if (hz < top) dot(p.g, p.toX(hz), p.toY(db), PARTIAL_COLOURS[h - 1] ?? colour.ink);
+            // A peak below the floor of the graph has no place inside the axes.
+            if (hz < top && db > SPECTRUM_FLOOR_DB) dot(p.g, p.toX(hz), p.toY(db), PARTIAL_COLOURS[h - 1] ?? colour.ink);
         }
     }
 
@@ -215,9 +233,7 @@ export function createInside() {
         const most = note ? Math.max(curve(hMax), ...note.partials.map((p) => Math.abs(offset(p.h, p.hz)))) : 10;
         const top = [5, 10, 20, 50, 100].find((v) => v >= most) ?? 100;
         const p = plot($('stiff'), { x: [0, hMax + 1], y: [-top, top], xTicks: Array.from({ length: hMax }, (_, i) => i + 1).filter((h) => h === 1 || h % 4 === 0), yTicks: [-top, 0, top], xLabel: 'partial number h', yLabel: 'above h × partial 1 [cents]' }, colour);
-        $('fit-value').textContent = note
-            ? `partial 1 at ${note.fit.hz.toFixed(2)} Hz, B = ${(1e4 * note.fit.b).toFixed(2)} × 10⁻⁴, from ${note.partials.length} partials`
-            : '–';
+        value(p, $('stiff'), 'Stiffness', note ? `${note.fit.hz.toFixed(2)} Hz, B ${(1e4 * note.fit.b).toFixed(2)}×10⁻⁴` : '', colour);
         if (!note) return;
         trace(p, [0, 0], (i) => i * (hMax + 1), colour.line);
         trace(p, Array.from({ length: 4 * hMax + 1 }, (_, i) => curve(i / 4)), (i) => i / 4, colour.accent, 1.5);
@@ -237,19 +253,24 @@ export function createInside() {
         const p = plot($('decay'), { x: [-DECAY_SECONDS, 0], y: [SPECTRUM_FLOOR_DB, 0], xTicks: [-6, -4, -2, 0], yTicks: [-100, -50, 0], xLabel: 'time before now [s]', yLabel: 'level [dB]' }, colour);
         PARTIAL_COLOURS.forEach((partial, h) => {
             trace(p, decay.map((d) => d.db[h]), (i) => decay[i].t - elapsed, partial, 1.5);
+            // The key: the number of each partial in its colour, above the axes.
+            p.g.fillStyle = partial;
+            p.g.textAlign = 'center';
+            p.g.fillText(String(h + 1), p.box.right - 110 + 15 * h, 11);
         });
     }
 
     function draw() {
         const started = performance.now();
         const colour = colours();
+        $('inside').dataset.example = String(isExample);
         for (const part of [drawWave, drawPeriod, drawSpectrum, drawStiffness, drawRidges, drawDecay]) part(colour);
         drawMs = performance.now() - started;
     }
 
     /** Draw at most one time for each screen refresh, and only when something changed. */
     function loop() {
-        if (document.body.dataset.view === 'inside' && isDirty) {
+        if (isDirty) {
             isDirty = false;
             draw();
             $('inside').dataset.drawMs = drawMs.toFixed(1);

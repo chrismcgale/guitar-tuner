@@ -199,7 +199,7 @@ test('nothing overlaps and nothing is too wide at 360 pixels', async () => {
         for (const open of [false, true]) {
             const layout = await page.evaluate(`{
                 document.querySelector('details').open = ${open};
-                const boxes = ['header', '#note', '.ruler', '#advice', '#cents', '#strings', '#auto', '.sources', 'details']
+                const boxes = ['h1', '#note', '.ruler', '#advice', '#cents', '#strings', '#auto', '.sources', 'details']
                     .map((s) => document.querySelector(s).getBoundingClientRect());
                 ({
                     wide: document.documentElement.scrollWidth,
@@ -212,7 +212,7 @@ test('nothing overlaps and nothing is too wide at 360 pixels', async () => {
     });
 });
 
-test('"Look inside" draws the synthetic string without the microphone, also at 360 pixels', async () => {
+test('the graphs draw the test string without the microphone, also at 360 pixels, and their help opens', async () => {
     const file = path.join(folder, 'unused.wav');
     await writeFile(file, writeWav(new Float64Array(48000), 48000));
     const page = await openChrome(file);
@@ -221,22 +221,94 @@ test('"Look inside" draws the synthetic string without the microphone, also at 3
         page.on('Runtime.exceptionThrown', ({ exceptionDetails }) => problems.push(exceptionDetails.text));
         for (const domain of ['Runtime', 'Page']) await page.send(`${domain}.enable`);
         await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
-        await page.send('Page.navigate', { url: `${server.url}#inside` });
+        await page.send('Page.navigate', { url: server.url });
         await waitFor(() => page.evaluate(`document.querySelectorAll('#strings button').length === 6`), 10000, 'the page');
         await page.evaluate(`document.getElementById('synth').click()`);
-        const text = (id) => page.evaluate(`document.getElementById('${id}').textContent`);
+        const label = (id) => page.evaluate(`document.getElementById('${id}').getAttribute('aria-label')`);
         // The page plucks A2 at -12 cents.
-        await waitFor(async () => (await text('readout')) === 'A2  −12 cents', 6000, 'the pitch of the pluck');
-        await waitFor(async () => /partial 1 at 109\.2\d Hz, B = 1\.0\d/.test(await text('fit-value')), 4000, 'the fit');
+        await waitFor(async () => /^Stiffness: 109\.2\d Hz, B 1\.0\d/.test(await label('stiff')), 6000, 'the fit');
         const inked = await page.evaluate(`[...document.querySelectorAll('canvas')].map((c) =>
             c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 0).length)`);
         assert.equal(inked.length, 6);
         assert.ok(inked.every((count) => count > 500), inked.join());
+
+        // Each help is one line inside the screen. A tap opens it, and a second tap closes it.
+        const help = await page.evaluate(`[...document.querySelectorAll('.help')].map((button) => {
+            const tip = button.nextElementSibling;
+            const shown = () => getComputedStyle(tip).visibility === 'visible';
+            const before = shown();
+            button.click();
+            const box = tip.getBoundingClientRect();
+            const open = shown();
+            button.click();
+            button.blur();
+            return { before, open, closed: !shown(), left: box.left, right: box.right, height: box.height };
+        })`);
+        assert.equal(help.length, 6);
+        for (const tip of help) {
+            assert.ok(!tip.before && tip.open && tip.closed, JSON.stringify(tip));
+            assert.ok(tip.left >= 0 && tip.right <= 360 && tip.height < 32, JSON.stringify(tip));
+        }
         assert.ok((await page.evaluate('document.documentElement.scrollWidth')) <= 360);
         assert.deepEqual(problems, []);
     } finally {
         await page.close();
     }
+});
+
+test('the graphs show an example on load, with no microphone and no sound, and keep live data after a stop', async () => {
+    const file = path.join(folder, 'unused.wav');
+    await writeFile(file, writeWav(new Float64Array(48000), 48000));
+    const page = await openChrome(file);
+    try {
+        for (const domain of ['Runtime', 'Page']) await page.send(`${domain}.enable`);
+        await page.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `window.used = [];
+                const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+                navigator.mediaDevices.getUserMedia = (c) => (window.used.push('microphone'), open(c));
+                const Context = AudioContext;
+                window.AudioContext = class extends Context {
+                    constructor() {
+                        super();
+                        window.used.push('audio');
+                    }
+                };`,
+        });
+        await page.send('Page.navigate', { url: server.url });
+        const state = () =>
+            page.evaluate(`({
+                example: document.getElementById('inside')?.dataset.example,
+                fit: document.getElementById('stiff')?.getAttribute('aria-label'),
+                advice: document.getElementById('advice')?.textContent,
+                used: window.used.join(),
+            })`);
+        await waitFor(async () => /109\.2\d Hz/.test((await state()).fit), 8000, 'the example');
+        assert.deepEqual({ ...(await state()), fit: '' }, { example: 'true', fit: '', advice: 'Not listening', used: '' });
+
+        await page.evaluate(`document.getElementById('strings').children[2].click()`);
+        await page.evaluate(`document.getElementById('synth').click()`);
+        // D3 at -12 cents is 145.82 Hz.
+        await waitFor(async () => /145\.\d\d Hz/.test((await state()).fit), 6000, 'the live data');
+        assert.equal((await state()).example, 'false');
+        await page.evaluate(`document.getElementById('start').click()`);
+        await sleep(800);
+        const after = await state();
+        assert.equal(after.example, 'false');
+        assert.match(after.fit, /145\.\d\d Hz/);
+        assert.equal(after.advice, 'Not listening');
+    } finally {
+        await page.close();
+    }
+});
+
+test('a laptop screen of 1440 by 900 pixels needs no scrolling', async () => {
+    await withTuner('wide', stringSignal(110, 48000), 48000, async (page) => {
+        await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+        await sleep(300);
+        const [wide, tall, tuner] = await page.evaluate(`[document.documentElement.scrollWidth, document.documentElement.scrollHeight,
+            document.querySelector('.tuner').scrollHeight - document.querySelector('.tuner').clientHeight]`);
+        assert.ok(wide <= 1440 && tall <= 900 && tuner <= 0, `${wide} by ${tall}, tuner ${tuner}`);
+    });
 });
 
 test('the keyboard, the tuning and A4 change the target', async () => {

@@ -35,6 +35,7 @@ let staleTimer;
 let wakeLock = null;
 /** While true, the display holds its graphs, so that the player can read them. */
 let isHeld = false;
+let hasStarted = false;
 const inside = createInside();
 
 const worker = new Worker(new URL('pitch-worker.js', import.meta.url), { type: 'module' });
@@ -42,6 +43,11 @@ const worklet = loadWorklet();
 worklet.catch(() => showMessage('The page did not load completely. Load it again.'));
 
 worker.onmessage = ({ data }) => {
+    // The example fills the graphs until the player starts a source.
+    if (data.example) {
+        if (!hasStarted) inside.push(data, true);
+        return;
+    }
     // Results of the last frames can arrive after a stop or an interruption.
     if (!stopMicrophone || !isLive) return;
     showPitch(track(data));
@@ -130,7 +136,6 @@ function showPitch(pitch) {
     $('stiffness').textContent =
         pitch?.b == null ? '–' : `${(1e4 * pitch.b).toFixed(1)} × 10⁻⁴`;
     document.body.dataset.state = pitch && string !== null ? 'signal' : 'none';
-    $('readout').textContent = stopMicrophone ? 'No signal' : 'Stopped';
     if (!pitch || string === null) {
         $('cents').textContent = '';
         $('advice').textContent = !stopMicrophone
@@ -150,7 +155,6 @@ function showPitch(pitch) {
     if (isInTune) document.body.dataset.state = 'tuned';
     $('cents').textContent = `${shown < 0 ? '−' : shown > 0 ? '+' : ''}${Math.abs(shown)} cent${Math.abs(shown) === 1 ? '' : 's'}`;
     $('advice').textContent = isInTune ? '✓ In tune' : error < 0 ? '↑ Tune up' : '↓ Tune down';
-    $('readout').textContent = `${noteName(midi[string])}  ${$('cents').textContent}`;
     setNeedle(error);
     speak(`${noteName(midi[string])}, ${$('cents').textContent}. ${$('advice').textContent.slice(2)}`);
 }
@@ -241,6 +245,7 @@ function stop() {
 /** A new source starts with empty graphs. */
 function beginSource(stopSource) {
     stopMicrophone = stopSource;
+    hasStarted = true;
     track = createTracker();
     inside.clear();
     setRunning(true);
@@ -287,16 +292,21 @@ async function start() {
     }
 }
 
-/** The two views are one page, and the address names the view. */
-function showView() {
-    const view = location.hash === '#inside' ? 'inside' : 'tune';
-    document.body.dataset.view = view;
-    for (const link of document.querySelectorAll('nav a')) {
-        if (link.hash === `#${view}`) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-    }
-    worker.postMessage({ inspect: view === 'inside' });
-    inside.redraw();
+/** One line of help for each graph. It opens on hover and keyboard focus (CSS), and on a tap. */
+function connectHelp() {
+    const buttons = [...document.querySelectorAll('.help')];
+    const open = (chosen) => {
+        for (const button of buttons) button.setAttribute('aria-expanded', String(button === chosen));
+    };
+    document.addEventListener('click', (event) => {
+        const button = buttons.find((b) => b === event.target);
+        open(button?.getAttribute('aria-expanded') === 'false' ? button : null);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        open(null);
+        if (buttons.includes(document.activeElement)) document.activeElement.blur();
+    });
 }
 
 function applyTheme() {
@@ -339,7 +349,6 @@ function connectControls() {
         isHeld = !isHeld;
         $('hold').setAttribute('aria-pressed', String(isHeld));
     });
-    window.addEventListener('hashchange', showView);
     window.addEventListener('resize', () => inside.redraw());
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => inside.redraw());
     $('start').addEventListener('click', () => (stopMicrophone ? stop() : start()));
@@ -360,4 +369,6 @@ applyTheme();
 buildScale();
 connectControls();
 buildStrings();
-showView();
+connectHelp();
+// The string that "Play a test string" plays: it needs no microphone and makes no sound.
+worker.postMessage({ example: noteHz(TUNINGS[settings.tuning].midi[1], settings.a4) * 2 ** (SYNTH.offsetCents / 1200) });
