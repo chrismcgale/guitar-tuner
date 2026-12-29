@@ -3,8 +3,10 @@
  *
  * Signal: x[n] = sum_h exp(-d_h t) (a_h cos(2 pi f_h t) + b_h sin(2 pi f_h t)) + white Gaussian
  * noise, with f_h = f1 h sqrt((1 + B h^2) / (1 + B)). The unknowns are f1, B, and a_h and b_h for
- * each partial. The decay rates d_h and the noise power are known. Knowledge that a real tuner does
- * not have can only make the bound lower, so it stays a valid lower limit for this signal model.
+ * each partial. The decay rates d_h and the noise power are known.
+ *
+ * The result is a reference for unbiased estimates of this signal. It is not a strict limit for the
+ * fit of the tuner, which has a prior on B and the condition B >= 0, and thus can have a bias.
  */
 
 /**

@@ -1,9 +1,13 @@
-# Guitar tuner
+# Pluck
 
 A guitar string is stiff, so its partials are not exact multiples of one frequency. The sound does not
 repeat exactly, and a tuner that measures the period gets a pitch that is a little too high. This
 tuner starts from the period, then measures up to 20 partials and fits the equation of a stiff string to
 them. It runs in the browser with no library, no build step and no server code.
+
+On synthetic strings the fit is more accurate than the period methods. On recorded notes of a nylon guitar it
+is not: its median difference from the measured partial 1 is 2.5 cents, and more than 2 cents on 54 of 89
+notes. Thus the page shows whole cents, and it says "In tune" at 5 cents or less.
 
 <p align="center">
   <img src="docs/img/tuning.gif" width="400" alt="The needle of the tuner moves from 40 cents flat to the centre while an E2 string is tuned up.">
@@ -20,19 +24,36 @@ Node 22 or later is necessary only for the local server and the tests.
 npm start        # then open http://localhost:8000
 ```
 
-Start the microphone and play one string. The page finds the string, and the buttons or the keys 1 to 6
-lock it. You can change the tuning, the frequency of A4 and the theme. The audio goes to a Worker in the
-page and no further. After the page loads, it makes no network request, and the end-to-end test checks
-this.
+Use the microphone and play one string, or play the built-in synthetic test string. The page finds the string, and
+the drawn strings or the keys 1 to 6 lock it. The line at the bottom opens the tuning, the frequency of A4 and
+the theme. The audio goes to a Worker in the page and no further. After the page loads, it makes no network
+request, and the end-to-end test checks this.
+
+In automatic mode, a sound more than 300 cents from each string gets no string and no instruction. If the audio
+stops for 0.5 s, for example for a phone call or a muted device, the page removes the last pitch.
 
 <p align="center">
-  <img src="docs/img/app-light.png" width="32%" alt="Light theme: A2, 8.4 cents flat, tune up.">
-  <img src="docs/img/app-dark.png" width="32%" alt="Dark theme: G3, 14.2 cents sharp, tune down.">
-  <img src="docs/img/app-phone.png" width="24.5%" alt="Layout for a narrow phone: D3, in tune.">
+  <img src="docs/img/app-phone.png" width="24%" alt="Tuning view on a phone, dark theme: A2, 14 cents flat, tune up.">
+  <img src="docs/img/app-laptop.png" width="70%" alt="Tuning view on a laptop, light theme: D3, in tune.">
 </p>
 
-*Light theme, dark theme, and the layout for a screen that is 320 pixels wide. The inputs are synthetic
-strings at −8.4, +14.2 and +0.6 cents.*
+*Tuning view in headless Chrome: a phone screen of 390 by 844 pixels and a laptop screen of 1440 by 900. The
+inputs are synthetic strings at −14.2 and +0.6 cents.*
+
+## Look inside
+
+The second view draws the intermediate results of the same functions that give the pitch: the input frame, the
+likeness curve of MPM, the spectrum from the FFT of this repo, the fit of the stiff string, the spectrum over
+time and the level of partials 1 to 6.
+
+<p align="center">
+  <img src="docs/img/inside-laptop.png" width="70%" alt="Six graphs on a laptop screen: waveform, likeness curve, spectrum, partial offsets with the fitted curve, spectrogram and decay of six partials.">
+  <img src="docs/img/inside-phone.png" width="24%" alt="The same six graphs in one column on a phone screen, dark theme.">
+</p>
+
+*Headless Chrome, the built-in synthetic A2 at −12 cents, after two plucks. This string obeys the model that the
+fit uses, so graph 4 is exact. One draw of the six graphs took 1 to 2 ms on a Core Ultra 9 285H. I did not
+measure a phone.*
 
 ## Why stiffness matters
 
@@ -87,7 +108,9 @@ other trials.
 
 *Stiff string with a soft tone, $B$ = 10⁻⁴. Points with 5% or more gross errors are not shown: this removes YIN
 at 0 and 5 dB. The Cramér–Rao bound is the smallest standard deviation of an unbiased estimate. Its unknowns are
-$f_0$, $B$, and the amplitude and phase of each partial. The decay rates and the noise power are known.*
+$f_0$, $B$, and the amplitude and phase of each partial. The decay rates and the noise power are known. The fit
+is not unbiased, because it has a prior on $B$ and the condition $B \geq 0$. Thus the bound is a reference here
+and not a strict limit. An ideal string ($B$ = 0) is on the edge of that condition.*
 
 At 85 ms, the fit stays below MPM and YIN at each SNR. It does not reach the bound: the ratio is 2.3 at 20 dB
 and 6 at 40 dB, where the leakage between the partials is larger than the noise. At 43 ms the partials of the
@@ -163,7 +186,7 @@ cents RMS, and MPM by 0.96. The FFT peak has a gross error in 29 of the 90 notes
 *(a) Synthetic A2, 85 ms, 40 dB. (b) A recorded B3, fitted over 0.5 s. This note has the median distance between the
 partials and the fit, 1.25 cents RMS.*
 
-In (b), the high partials follow the string equation, but partial 1 is 5 cents above it. One possible cause is the
+The fit is thus not more accurate on this real guitar. In (b), the high partials follow the string equation, but partial 1 is 5 cents above it. One possible cause is the
 body of the guitar, which moves with the string near its resonances and shifts single partials. Thus the fractions
 of a cent above are a property of synthetic strings. On this guitar, the choice of what to call the pitch already
 changes the result by 2 to 5 cents.
@@ -172,8 +195,11 @@ changes the result by 2 to 5 cents.
 
 - I have no result for steel strings or a magnetic pickup, where $B$ and the brightness differ from this nylon
   guitar.
-- The page was tested in headless Chrome on Linux with WAV files. I did not test it with a real microphone, on a
-  phone, or in Safari or Firefox.
+- The tests use headless Chrome on Linux with WAV files. I did not test a real microphone, a phone or Safari.
+  The page makes its audio context in the click and asks to keep the screen on, both for phones, and neither is
+  tested on one.
+- The limit of 5 cents is a choice. On the recorded notes, the result of the fit was within 5 cents of partial 1
+  in 63 of 89 cases.
 - The recordings showed that rumble below 20 Hz breaks MPM (14 of 90 notes), and I added the high-pass filter
   because of this. They are thus not an independent test of that filter.
 - The page shows no pitch if the clarity of MPM is below 0.8. In white noise this is an SNR of 6 dB.

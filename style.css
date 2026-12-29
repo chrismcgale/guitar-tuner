@@ -1,25 +1,21 @@
 :root {
     color-scheme: light;
-    --page: #f6f5f2;
-    --panel: #ffffff;
-    --ink: #1b1b1a;
-    --quiet: #5d5c58;
-    --line: #d4d2cb;
+    --page: #fdfcf9;
+    --ink: #16150f;
+    --quiet: #5c5a50;
+    --line: #c9c6ba;
     --accent: #0072b2;
-    --on-accent: #ffffff;
-    --tuned: #00724f;
-    --off: #b04a00;
+    --tuned: #007a58;
+    --off: #b34e00;
 }
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --page: #141413;
-    --panel: #1f1f1d;
-    --ink: #f0efea;
-    --quiet: #a9a79f;
-    --line: #3b3a37;
+    --page: #11110f;
+    --ink: #ecebe4;
+    --quiet: #a5a397;
+    --line: #45433c;
     --accent: #56b4e9;
-    --on-accent: #10100f;
     --tuned: #2fc995;
     --off: #f0a045;
 }
@@ -27,13 +23,11 @@
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         color-scheme: dark;
-        --page: #141413;
-        --panel: #1f1f1d;
-        --ink: #f0efea;
-        --quiet: #a9a79f;
-        --line: #3b3a37;
+        --page: #11110f;
+        --ink: #ecebe4;
+        --quiet: #a5a397;
+        --line: #45433c;
         --accent: #56b4e9;
-        --on-accent: #10100f;
         --tuned: #2fc995;
         --off: #f0a045;
     }
@@ -47,45 +41,74 @@ body {
     margin: 0;
     background: var(--page);
     color: var(--ink);
-    font: 1rem/1.4 system-ui, sans-serif;
+    font: 1rem/1.45 'STIX Two Text', 'Iowan Old Style', Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }
 
-/* One column. It is as wide as the screen permits, but the dial must also fit the height. */
+/* One column. It is as wide as the screen permits, but the tuning view must also fit the height. */
 main {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    width: min(100%, max(28rem, min(48rem, 85dvh)));
+    width: min(100%, 46rem);
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
 }
 
 p,
+h1,
+h2,
 dl,
 dd,
-h1 {
+ul,
+figure {
     margin: 0;
 }
 
+header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink);
+}
+
 h1 {
-    color: var(--quiet);
-    font-size: 1rem;
+    font-size: 1.5rem;
+    font-style: italic;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-align: center;
+}
+
+nav {
+    display: flex;
+    gap: 1.25rem;
+}
+
+nav a {
+    padding: 0.6rem 0 0.4rem;
+    border-bottom: 3px solid transparent;
+    color: var(--quiet);
+    text-decoration: none;
+}
+
+nav a[aria-current] {
+    border-color: var(--ink);
+    color: var(--ink);
 }
 
 button,
 select,
 input {
     min-height: 2.75rem;
-    padding: 0 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 0.6rem;
-    background: var(--panel);
+    padding: 0 0.9rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: transparent;
     color: var(--ink);
     font: inherit;
+}
+
+select option {
+    background: var(--page);
 }
 
 button {
@@ -97,52 +120,62 @@ button:disabled {
     opacity: 0.6;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
 }
 
 .display {
-    display: grid;
+    display: flex;
     flex: 1;
-    align-content: center;
-    justify-items: center;
-    gap: 0.25rem;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
     font-variant-numeric: tabular-nums;
 }
 
-/* The note sits inside the arc of the dial, so its size follows the width of the dial. */
-.dial {
-    position: relative;
-    width: 100%;
-    container-type: inline-size;
+#note {
+    font-size: min(12rem, 44vw, 30dvh);
+    line-height: 1;
 }
 
-.dial svg {
+/* The octave hangs beside the letter, so the letter stays over the zero of the scale. */
+#note small {
+    position: absolute;
+    margin-top: 2.1em;
+    margin-left: 0.08em;
+    font-size: 0.28em;
+    color: var(--quiet);
+}
+
+.ruler {
     display: block;
     width: 100%;
+    margin: 0.75rem 0;
+    overflow: visible;
 }
 
-#track,
+.ruler line {
+    stroke: var(--ink);
+    stroke-width: 0.16;
+}
+
+.ruler .base {
+    stroke-width: 0.3;
+}
+
 #zone {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 6;
-}
-
-#zone {
-    stroke: var(--tuned);
-    stroke-width: 12;
-}
-
-#ticks line {
-    stroke: var(--quiet);
-    stroke-width: 1.5;
+    fill: var(--tuned);
+    opacity: 0.22;
 }
 
 #ticks text {
     fill: var(--quiet);
-    font-size: 11px;
+    font-size: 3.6px;
     text-anchor: middle;
 }
 
@@ -152,39 +185,16 @@ button:disabled {
 
 #needle line {
     stroke: var(--off);
-    stroke-width: 7;
-    stroke-linecap: round;
-}
-
-#note {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    font-size: 25cqw;
-    font-weight: 650;
-    line-height: 0.95;
-    text-align: center;
-}
-
-/* The octave hangs beside the letter, so the letter stays under the zero of the dial. */
-#note small {
-    position: absolute;
-    bottom: 0.1em;
-    margin-left: 0.1em;
-    font-size: 0.32em;
-    font-weight: 500;
-    color: var(--quiet);
+    stroke-width: 0.9;
 }
 
 #advice {
-    margin-top: 1rem;
     color: var(--off);
     font-size: 1.75rem;
-    font-weight: 650;
 }
 
 #cents {
-    min-height: 1.4em;
+    min-height: 1.45em;
     color: var(--quiet);
     font-size: 1.25rem;
 }
@@ -193,15 +203,13 @@ button:disabled {
     color: var(--quiet);
 }
 
-/* With no pitch, the dash and the status are only a hint. */
 [data-state='none'] #note {
     color: var(--line);
-    font-weight: 300;
 }
 
 [data-state='none'] #advice {
     font-size: 1.25rem;
-    font-weight: 500;
+    font-style: italic;
 }
 
 [data-state='none'] #needle {
@@ -227,76 +235,213 @@ button:disabled {
 .strings-section {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
 }
 
+/* Six strings, as the player sees them. Each one is a button. */
 .strings {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 3.5rem));
-    justify-content: center;
-    gap: clamp(0.35rem, 2vw, 0.9rem);
-    width: 100%;
+    grid-template-columns: repeat(6, 1fr);
+    width: min(100%, 28rem);
 }
 
 .strings button {
-    aspect-ratio: 1;
-    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     padding: 0;
-    border-radius: 50%;
-    font-size: 0.95rem;
+    border: 0;
 }
 
-.strings .active {
-    border-color: var(--accent);
+.strings button::before {
+    content: '';
+    width: var(--gauge);
+    height: min(5.5rem, 11dvh);
+    margin-bottom: 0.3rem;
+    background: var(--line);
+}
+
+.strings .active::before {
     background: var(--accent);
-    color: var(--on-accent);
 }
 
-.strings [aria-pressed='true'] {
-    box-shadow:
-        0 0 0 2px var(--page),
-        0 0 0 4px var(--accent);
+.strings .active b,
+.strings [aria-pressed='true'] b {
+    color: var(--accent);
+}
+
+.strings [aria-pressed='true'] b {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
 }
 
 #auto {
     min-height: 2.25rem;
-    border-radius: 2rem;
-    background: transparent;
+    border: 0;
     color: var(--quiet);
     font-size: 0.875rem;
+    font-style: italic;
 }
 
-/* Automatic is the usual mode, so it stays quiet. */
 #auto[aria-pressed='false'] {
-    border-color: var(--accent);
     color: var(--accent);
+    text-decoration: underline;
 }
 
-#start {
-    align-self: center;
-    width: min(100%, 20rem);
-    min-height: 3.25rem;
-    border-color: var(--accent);
-    border-radius: 2rem;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 650;
+.sources {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
 }
 
-/* While the tuner listens, the button to stop it must not compete with the dial. */
-#start.on {
-    border-color: var(--line);
-    background: transparent;
-    color: var(--quiet);
-    font-weight: 500;
+.sources button {
+    flex: 1 1 9rem;
+    max-width: 16rem;
+    min-height: 3rem;
+}
+
+#start:not(.on) {
+    background: var(--ink);
+    color: var(--page);
 }
 
 #message {
+    color: var(--quiet);
+    font-size: 0.875rem;
     text-align: center;
 }
 
 #message:empty {
     display: none;
+}
+
+/* The second view. */
+#inside {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.75rem 2rem;
+    align-items: start;
+}
+
+[data-view='inside'] #inside {
+    display: grid;
+}
+
+[data-view='inside'] .display {
+    display: none;
+}
+
+[data-view='inside'] main {
+    width: min(100%, 72rem);
+}
+
+[data-view='inside'] :is(.strings-section) {
+    order: 1;
+}
+
+[data-view='inside'] :is(.sources, #message) {
+    order: -1;
+}
+
+[data-view='inside'] header {
+    order: -2;
+}
+
+[data-view='inside'] details {
+    order: 2;
+}
+
+#inside > .bar,
+#inside > .hint {
+    grid-column: 1 / -1;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+#readout {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+}
+
+#hold[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--page);
+}
+
+figure {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+h2 {
+    font-size: 1.05rem;
+}
+
+figcaption p {
+    color: var(--quiet);
+    font-size: 0.9rem;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 12rem;
+}
+
+.value {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The colours of the partials, as in src/app/inside.js. */
+.key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+}
+
+.key li::before {
+    content: '';
+    display: inline-block;
+    width: 1rem;
+    height: 3px;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+    background: var(--partial);
+}
+
+.key li:nth-child(1) {
+    --partial: #0072b2;
+}
+
+.key li:nth-child(2) {
+    --partial: #d55e00;
+}
+
+.key li:nth-child(3) {
+    --partial: #009e73;
+}
+
+.key li:nth-child(4) {
+    --partial: #e69f00;
+}
+
+.key li:nth-child(5) {
+    --partial: #cc79a7;
+}
+
+.key li:nth-child(6) {
+    --partial: #56b4e9;
 }
 
 details {

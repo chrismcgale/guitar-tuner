@@ -125,6 +125,34 @@ async function captureScreens(url) {
     }
 }
 
+/** The "Look inside" view with the built-in synthetic string, after two plucks. The whole page. */
+async function captureInside(url) {
+    for (const [name, theme, width, height, scale] of [
+        ['inside-phone', 'dark', 390, 844, 1.5],
+        ['inside-laptop', 'light', 1440, 900, 1],
+    ]) {
+        const wav = path.join(folder, 'silence.wav');
+        writeFileSync(wav, writeWav(new Float64Array(RATE), RATE));
+        const page = await openChrome(wav);
+        try {
+            await page.send('Page.enable');
+            await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
+            await setSize(page, width, height, scale);
+            await page.send('Page.navigate', { url: `${url}#inside` });
+            await waitFor(() => page.evaluate(`document.querySelectorAll('#strings button').length === 6`), 10000, 'the page');
+            await page.evaluate(`document.getElementById('synth').click()`);
+            await sleep(7200);
+            const wide = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
+            if (wide > 0) throw new Error(`${name}: the page is ${wide} pixels too wide`);
+            console.log(`${name}: one draw of the graphs takes ${await page.evaluate(`document.getElementById('inside').dataset.drawMs`)} ms`);
+            const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+            writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+        } finally {
+            await page.close();
+        }
+    }
+}
+
 async function captureStiffness() {
     const example = JSON.parse(readFileSync(new URL('../recordings/results/example.json', import.meta.url), 'utf8'));
     writeFileSync(path.join(OUT, 'stiffness.svg'), stiffnessFigure(example));
@@ -152,6 +180,7 @@ const server = await serve(0);
 try {
     await captureTuning(server.url);
     await captureScreens(server.url);
+    await captureInside(server.url);
     await captureStiffness();
 } finally {
     server.close();

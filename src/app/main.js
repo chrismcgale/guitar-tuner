@@ -2,12 +2,13 @@
  * The page: settings, microphone button, and the display of the pitch.
  */
 import { cents } from '../pitch/common.js';
+import { createInside } from './inside.js';
 import { loadWorklet, startMicrophone } from './microphone.js';
 import { IN_TUNE_CENTS, nearestNote, nearestString, noteHz, noteName, TUNINGS } from './notes.js';
+import { startSynth, SYNTH } from './synth.js';
 import { createTracker } from './tracker.js';
 
 const SCALE_CENTS = 50;
-const NEEDLE_DEGREES = 72;
 /** A live microphone gives a frame each 43 ms. After this time without one, the pitch is old. */
 const STALE_MS = 500;
 const A4_RANGE = { min: 400, max: 480, standard: 440 };
@@ -32,6 +33,9 @@ let isLive = true;
 let staleTimer;
 /** @type {WakeLockSentinel | null} */
 let wakeLock = null;
+/** While true, the display holds its graphs, so that the player can read them. */
+let isHeld = false;
+const inside = createInside();
 
 const worker = new Worker(new URL('pitch-worker.js', import.meta.url), { type: 'module' });
 const worklet = loadWorklet();
@@ -41,6 +45,7 @@ worker.onmessage = ({ data }) => {
     // Results of the last frames can arrive after a stop or an interruption.
     if (!stopMicrophone || !isLive) return;
     showPitch(track(data));
+    if (data.inside && !isHeld) inside.push(data);
     clearTimeout(staleTimer);
     staleTimer = setTimeout(forgetPitch, STALE_MS);
 };
@@ -125,10 +130,11 @@ function showPitch(pitch) {
     $('stiffness').textContent =
         pitch?.b == null ? '–' : `${(1e4 * pitch.b).toFixed(1)} × 10⁻⁴`;
     document.body.dataset.state = pitch && string !== null ? 'signal' : 'none';
+    $('readout').textContent = stopMicrophone ? 'No signal' : 'Stopped';
     if (!pitch || string === null) {
         $('cents').textContent = '';
         $('advice').textContent = !stopMicrophone
-            ? 'Microphone off'
+            ? 'Not listening'
             : !isLive
               ? 'Audio paused'
               : pitch
@@ -144,15 +150,15 @@ function showPitch(pitch) {
     if (isInTune) document.body.dataset.state = 'tuned';
     $('cents').textContent = `${shown < 0 ? '−' : shown > 0 ? '+' : ''}${Math.abs(shown)} cent${Math.abs(shown) === 1 ? '' : 's'}`;
     $('advice').textContent = isInTune ? '✓ In tune' : error < 0 ? '↑ Tune up' : '↓ Tune down';
+    $('readout').textContent = `${noteName(midi[string])}  ${$('cents').textContent}`;
     setNeedle(error);
     speak(`${noteName(midi[string])}, ${$('cents').textContent}. ${$('advice').textContent.slice(2)}`);
 }
 
-/** The needle stops at the ends of the scale. */
+/** The pointer stops at the ends of the scale. One unit of the drawing is one cent. */
 function setNeedle(error) {
     const limited = Math.max(-SCALE_CENTS, Math.min(SCALE_CENTS, error));
-    const degrees = (limited / SCALE_CENTS) * NEEDLE_DEGREES;
-    $('needle').style.transform = `rotate(${degrees}deg)`;
+    $('needle').style.transform = `translateX(${limited}px)`;
 }
 
 /** A screen reader cannot follow each frame, so it gets one text every two seconds. */
@@ -181,6 +187,8 @@ function buildStrings() {
         const name = document.createElement('b');
         name.textContent = noteName(midi);
         button.append(name);
+        // The width of the drawn string follows the gauge of a light set: low strings are thick.
+        button.style.setProperty('--gauge', `${[5.2, 4.2, 3.2, 2.4, 1.6, 1.2][i]}px`);
         button.addEventListener('click', () => selectString(i));
         return button;
     });
@@ -188,35 +196,21 @@ function buildStrings() {
     selectString(null);
 }
 
-/** A point on the dial, for an error in cents. */
-function dialPoint(value, radius) {
-    const angle = ((value / SCALE_CENTS) * NEEDLE_DEGREES * Math.PI) / 180;
-    return `${(radius * Math.sin(angle)).toFixed(2)} ${(-radius * Math.cos(angle)).toFixed(2)}`;
-}
-
-/** An arc of the dial between two errors in cents. */
-function arc(from, to) {
-    return `M ${dialPoint(from, 142)} A 142 142 0 0 1 ${dialPoint(to, 142)}`;
-}
-
 function buildScale() {
     const svg = 'http://www.w3.org/2000/svg';
-    $('track').setAttribute('d', arc(-SCALE_CENTS, SCALE_CENTS));
-    $('zone').setAttribute('d', arc(-IN_TUNE_CENTS, IN_TUNE_CENTS));
-    for (let value = -SCALE_CENTS; value <= SCALE_CENTS; value += 5) {
-        const isMajor = value % 25 === 0;
+    $('zone').setAttribute('x', String(-IN_TUNE_CENTS));
+    $('zone').setAttribute('width', String(2 * IN_TUNE_CENTS));
+    for (let value = -SCALE_CENTS; value <= SCALE_CENTS; value += 1) {
         const line = document.createElementNS(svg, 'line');
-        line.setAttribute('x1', '0');
-        line.setAttribute('x2', '0');
-        line.setAttribute('y1', '-134');
-        line.setAttribute('y2', isMajor ? '-122' : '-128');
-        const turn = `rotate(${(value / SCALE_CENTS) * NEEDLE_DEGREES})`;
-        line.setAttribute('transform', turn);
+        line.setAttribute('x1', String(value));
+        line.setAttribute('x2', String(value));
+        line.setAttribute('y2', '0');
+        line.setAttribute('y1', value % 25 === 0 ? '-7' : value % 5 === 0 ? '-4.5' : '-2');
         $('ticks').append(line);
-        if (!isMajor) continue;
+        if (value % 25 !== 0) continue;
         const text = document.createElementNS(svg, 'text');
-        text.setAttribute('y', '-156');
-        text.setAttribute('transform', turn);
+        text.setAttribute('x', String(value));
+        text.setAttribute('y', '6');
         text.textContent = value > 0 ? `+${value}` : String(value).replace('-', '−');
         $('ticks').append(text);
     }
@@ -228,15 +222,39 @@ const MICROPHONE_ERRORS = {
     NotReadableError: 'A different program uses the microphone.',
 };
 
+function setRunning(running) {
+    $('start').textContent = running ? 'Stop' : 'Use the microphone';
+    $('start').classList.toggle('on', running);
+    $('synth').hidden = running;
+}
+
 function stop() {
     stopMicrophone?.();
     stopMicrophone = null;
     isLive = true;
     wakeLock?.release();
     wakeLock = null;
-    $('start').textContent = 'Start the microphone';
-    $('start').classList.remove('on');
+    setRunning(false);
     forgetPitch();
+}
+
+/** A new source starts with empty graphs. */
+function beginSource(stopSource) {
+    stopMicrophone = stopSource;
+    track = createTracker();
+    inside.clear();
+    setRunning(true);
+    showPitch(null);
+}
+
+/** The selected string, or A2, a little flat. */
+function playString() {
+    showMessage('');
+    const midi = TUNINGS[settings.tuning].midi[selectedString ?? 1];
+    const hz = noteHz(midi, settings.a4) * 2 ** (SYNTH.offsetCents / 1200);
+    isLive = true;
+    beginSource(startSynth(new AudioContext(), worker, hz));
+    showMessage(`Synthetic ${noteName(midi)} string, ${-SYNTH.offsetCents} cents flat.`);
 }
 
 async function start() {
@@ -251,17 +269,15 @@ async function start() {
     context.resume().catch(() => {});
     try {
         isLive = true;
-        stopMicrophone = await startMicrophone(context, await worklet, worker, {
-            onEnd: () => {
-                stop();
-                showMessage('The microphone stopped.');
-            },
-            onLive: setLive,
-        });
-        track = createTracker();
-        $('start').textContent = 'Stop the microphone';
-        $('start').classList.add('on');
-        showPitch(null);
+        beginSource(
+            await startMicrophone(context, await worklet, worker, {
+                onEnd: () => {
+                    stop();
+                    showMessage('The microphone stopped.');
+                },
+                onLive: setLive,
+            }),
+        );
         holdScreen();
     } catch (error) {
         context.close();
@@ -269,6 +285,18 @@ async function start() {
     } finally {
         $('start').disabled = false;
     }
+}
+
+/** The two views are one page, and the address names the view. */
+function showView() {
+    const view = location.hash === '#inside' ? 'inside' : 'tune';
+    document.body.dataset.view = view;
+    for (const link of document.querySelectorAll('nav a')) {
+        if (link.hash === `#${view}`) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+    worker.postMessage({ inspect: view === 'inside' });
+    inside.redraw();
 }
 
 function applyTheme() {
@@ -304,7 +332,16 @@ function connectControls() {
         settings.theme = $('theme').value;
         saveSettings();
         applyTheme();
+        inside.redraw();
     });
+    $('synth').addEventListener('click', playString);
+    $('hold').addEventListener('click', () => {
+        isHeld = !isHeld;
+        $('hold').setAttribute('aria-pressed', String(isHeld));
+    });
+    window.addEventListener('hashchange', showView);
+    window.addEventListener('resize', () => inside.redraw());
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => inside.redraw());
     $('start').addEventListener('click', () => (stopMicrophone ? stop() : start()));
     $('auto').addEventListener('click', () => selectString(null));
     showSummary();
@@ -323,3 +360,4 @@ applyTheme();
 buildScale();
 connectControls();
 buildStrings();
+showView();

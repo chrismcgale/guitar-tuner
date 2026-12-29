@@ -199,7 +199,7 @@ test('nothing overlaps and nothing is too wide at 360 pixels', async () => {
         for (const open of [false, true]) {
             const layout = await page.evaluate(`{
                 document.querySelector('details').open = ${open};
-                const boxes = ['h1', '.dial', '#advice', '#cents', '#strings', '#auto', '#start', 'details']
+                const boxes = ['header', '#note', '.ruler', '#advice', '#cents', '#strings', '#auto', '.sources', 'details']
                     .map((s) => document.querySelector(s).getBoundingClientRect());
                 ({
                     wide: document.documentElement.scrollWidth,
@@ -210,6 +210,33 @@ test('nothing overlaps and nothing is too wide at 360 pixels', async () => {
             assert.equal(layout.overlaps, 0);
         }
     });
+});
+
+test('"Look inside" draws the synthetic string without the microphone, also at 360 pixels', async () => {
+    const file = path.join(folder, 'unused.wav');
+    await writeFile(file, writeWav(new Float64Array(48000), 48000));
+    const page = await openChrome(file);
+    const problems = [];
+    try {
+        page.on('Runtime.exceptionThrown', ({ exceptionDetails }) => problems.push(exceptionDetails.text));
+        for (const domain of ['Runtime', 'Page']) await page.send(`${domain}.enable`);
+        await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
+        await page.send('Page.navigate', { url: `${server.url}#inside` });
+        await waitFor(() => page.evaluate(`document.querySelectorAll('#strings button').length === 6`), 10000, 'the page');
+        await page.evaluate(`document.getElementById('synth').click()`);
+        const text = (id) => page.evaluate(`document.getElementById('${id}').textContent`);
+        // The page plucks A2 at -12 cents.
+        await waitFor(async () => (await text('readout')) === 'A2  −12 cents', 6000, 'the pitch of the pluck');
+        await waitFor(async () => /partial 1 at 109\.2\d Hz, B = 1\.0\d/.test(await text('fit-value')), 4000, 'the fit');
+        const inked = await page.evaluate(`[...document.querySelectorAll('canvas')].map((c) =>
+            c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 0).length)`);
+        assert.equal(inked.length, 6);
+        assert.ok(inked.every((count) => count > 500), inked.join());
+        assert.ok((await page.evaluate('document.documentElement.scrollWidth')) <= 360);
+        assert.deepEqual(problems, []);
+    } finally {
+        await page.close();
+    }
 });
 
 test('the keyboard, the tuning and A4 change the target', async () => {

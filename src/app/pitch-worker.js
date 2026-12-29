@@ -3,15 +3,22 @@
  * one audio block, so they must not run on the audio thread.
  */
 import { createHighPass, mpmWithPartials } from '../pitch/index.js';
+import { inspectFrame } from './analysis.js';
 import { createFramer, frameLength } from './frames.js';
 
 let addBlock = null;
+/** True while the "Look inside" view is open. Its results cost about one more analysis. */
+let inspect = false;
 
 self.onmessage = ({ data }) => {
-    if (data.sampleRate) {
+    if (data.inspect !== undefined) {
+        inspect = data.inspect;
+    } else if (data.sampleRate) {
         const highPass = createHighPass(data.sampleRate);
         const addToFrame = createFramer(frameLength(data.sampleRate), (frame) => {
-            self.postMessage(analyse(frame, data.sampleRate));
+            const result = analyse(frame, data.sampleRate);
+            const inside = result.inside;
+            self.postMessage(result, inside ? [inside.wave.buffer, inside.nsdf.buffer, inside.spectrum.buffer] : []);
         });
         addBlock = (block) => addToFrame(highPass(block));
     } else {
@@ -29,5 +36,6 @@ function analyse(frame, sampleRate) {
         hz: estimate?.hz ?? null,
         clarity: estimate?.clarity ?? 0,
         b: estimate?.b ?? null,
+        inside: inspect ? inspectFrame(frame, sampleRate) : undefined,
     };
 }
