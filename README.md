@@ -52,7 +52,7 @@ time and the level of partials 1 to 6.
 </p>
 
 *Headless Chrome, the built-in synthetic A2 at −12 cents, after two plucks. This string obeys the model that the
-fit uses, so graph 4 is exact. One draw of the six graphs took 1 to 2 ms on a Core Ultra 9 285H. I did not
+fit uses, so graph 4 is exact. One draw of the six graphs took 1 to 3 ms on a Core Ultra 9 285H. I did not
 measure a phone.*
 
 ## Why stiffness matters
