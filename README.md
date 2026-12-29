@@ -10,7 +10,7 @@ is not: its median difference from the measured partial 1 is 2.5 cents, and more
 notes. Thus the page shows whole cents, and it says "In tune" at 5 cents or less.
 
 <p align="center">
-  <img src="docs/img/tuning.gif" width="400" alt="The needle of the tuner moves from 40 cents flat to the centre while an E2 string is tuned up.">
+  <img src="docs/img/tuning.gif" width="400" alt="The pointer of the tuner moves from 40 cents flat to the centre while an E2 string is tuned up.">
 </p>
 
 *The page in headless Chrome, in real time. The input is a synthetic E2 string in a WAV file, plucked
@@ -208,7 +208,7 @@ changes the result by 2 to 5 cents.
 
 ```sh
 npm test                 # unit tests, a few seconds
-npm run test:e2e         # the page in headless Chrome or Chromium, 40 s
+npm run test:e2e         # the page in headless Chrome or Chromium, 1 min
 npm run bench:quick      # 10 trials for each string, 6 s, writes nothing
 npm run bench            # the tables in bench/results, 5 min with four threads
 npm run recordings:fetch -- <folder>    # 570 MB from the University of Iowa
